@@ -50,7 +50,7 @@ $env:PYTHONIOENCODING = "utf-8"
 # testa a escolha seria a mesma que a fez - selecao e avaliacao sobre os mesmos dados.
 $base = @("-m", "src.experiments.multi_run", "--algorithm", "ga", "--n-seeds", "5",
           "--seed-start", "1000", "--pop", "120", "--generations", "60")
-# Mesma amostra e mesmo orcamento; so o algoritmo muda.
+# Mesma amostra e mesmas geracoes; so o algoritmo muda.
 $hibrido = @("-m", "src.experiments.multi_run", "--algorithm", "hybrid", "--n-seeds", "5",
              "--seed-start", "1000", "--pop", "120", "--generations", "60")
 

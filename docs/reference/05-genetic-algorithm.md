@@ -212,8 +212,8 @@ não a busca.
 > que de propósito contém pontos desequilibrados e fiéis — e perguntar a um representante
 > faz a resposta depender de uma escolha arbitrária. Parar o escalar mais cedo tornaria a
 > comparação ambígua: "melhor" ficaria indistinguível de "usou menos orçamento". Com os
-> dois em orçamento fixo, a comparação é de **qualidade sob orçamento igual**, e
-> `converged_at` vira um segundo eixo — **velocidade**.
+> dois com as mesmas gerações, a comparação é de **qualidade sob as mesmas gerações** — não
+> sob o mesmo custo, ver abaixo —, e `converged_at` vira um segundo eixo — **velocidade**.
 
 Convergência é o mesmo predicado valendo duas vezes: no laço (gate) e numa reavaliação
 independente com `SIMS_CONVERGENCE_CHECK = 200` simulações extras (confirmação). Sob C2 o
@@ -259,11 +259,13 @@ custo ~1,8× (no NSGA-II é ~2×, ver [06](06-nsga2.md)). O fitness passa a flut
 gerações por troca de stream; `converged_at` não sofre, porque testa o predicado
 `roster_balanced` e não o fitness.
 
-> **Orçamento igual = descendentes iguais.** Os dois algoritmos geram 300 filhos novos por
-> geração. O NSGA-II faz o dobro de avaliações (reavalia os pais junto dos filhos, porque
-> a ordenação por dominância os compara no mesmo conjunto); o escalar reavalia só a
-> população nova. A comparação é de qualidade sob o mesmo número de candidatos
-> gerados, não sob o mesmo número de avaliações — declarar.
+> **Gerações iguais = descendentes iguais, não custo igual.** Os dois algoritmos geram 300
+> filhos novos por geração. O NSGA-II faz o dobro de avaliações (reavalia os pais junto dos
+> filhos, porque a ordenação por dominância os compara no mesmo conjunto), e o híbrido uma
+> vez e meia; o escalar reavalia só a população nova. A conta exata está no
+> [`search_cost`](08-tools.md#search_cost--o-custo-de-busca-de-cada-braço), e toda vantagem
+> obtida pelo braço mais caro é refeita com as mesmas avaliações pelos braços do
+> [`equal_cost`](08-tools.md#equal_cost--os-braços-de-mesmo-custo).
 
 ### Por que a confirmação roda fora do stream do treino
 

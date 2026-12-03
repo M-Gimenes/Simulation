@@ -257,6 +257,11 @@ protocolo (20), e é com ele que a bateria roda, sem flag.
 | `results/controls/multi_run_<algo>_<desvios>.json` | desvio só de **desenho** (λ, pesos do dominance, seleção, semente canônica, representante de topo), com a amostra e o orçamento do protocolo | sim — braço de controle |
 | `results/exploratory/multi_run_<algo>_<desvios>.json` | desvio de **amostra ou orçamento** (população, gerações, nº e início das sementes, sims da reavaliação) | não — ordena configurações |
 
+Os **braços de mesmo custo** também desviam nas gerações, mas não passam por este roteamento:
+quem os grava é o [`equal_cost`](#equal_cost--os-braços-de-mesmo-custo), em
+`results/controls/multi_run_<algo>_gen<G>.json`. No `multi_run`, mudar as gerações é
+orçamento reduzido; lá, é o único fator do braço, escolhido para igualar as lutas de outro.
+
 O nome é montado dos desvios **reais**, nunca de um rótulo passado à mão: um nome fixo
 faria dois braços diferentes se sobrescreverem, e cair no caminho da bateria faria uma
 execução barata **apagar** horas de bateria sem aviso. Antes de 2026-09-18 a função só
@@ -294,26 +299,31 @@ valem só para o AG escalar.
 O `multi_run` agrega média ± desvio de cada configuração, mas média ± desvio não decide
 se a diferença entre duas é real ou ruído de amostragem. Este tool **não roda nada**: lê
 dois artefatos do `multi_run` e aplica sobre as amostras por semente (prática padrão para
-algoritmos estocásticos — Derrac et al. 2011; Arcuri & Briand 2011). Dois usos, o mesmo
+algoritmos estocásticos — Derrac et al. 2011; Arcuri & Briand 2011). Três usos, o mesmo
 aparato:
 
 - **AG × NSGA-II** (default) — a comparação entre algoritmos;
 - **AG × controle** (`--control PATH`) — a bateria contra um braço de
-  `results/controls/`: `λ_drift = 0` (quanto da identidade o termo de drift segura) e sem
-  semente canônica (quanto da diferença entre algoritmos é inicialização).
+  `results/controls/`: `λ_drift = 0` (quanto da identidade o termo de drift segura), sem
+  semente canônica (quanto da diferença entre algoritmos é inicialização) e o híbrido;
+- **dois braços de mesmo custo** (`--baseline PATH --control PATH`) — um braço do
+  `equal_cost` contra o braço cujas avaliações ele iguala.
 
 A estatística:
 
-- **Mann-Whitney U** bicaudal (não-paramétrico, duas amostras independentes — não
-  assume normalidade, e as métricas são limitadas por baixo em 0);
+- **Wilcoxon pareado** bicaudal — os dois braços rodam as mesmas sementes, e a semente
+  fixa população inicial, operadores e stream de avaliação nos dois, então a execução *i*
+  de cada braço é o mesmo bloco experimental. O **Mann-Whitney U** não-pareado sai ao
+  lado, bruto e fora da família, para conferir que nenhuma conclusão depende do teste
+  (ver [12](12-statistical-testing.md));
 - **Â₁₂ de Vargha-Delaney** como tamanho de efeito — `P(execução de a > execução de b)`,
   com 0.5 = sem efeito;
 - **Holm-Bonferroni** sobre uma **família fixa de 7 métricas** — equilíbrio
   (`dominance_penalty`, hard-counters, bonecos em banda) e identidade (`drift_penalty`,
   validador estrutural, validador comportamental, concordância de ranking) —, a mesma em
   toda comparação, então nenhuma escolhe as métricas depois de ver os dados. Ficam de fora
-  só as **degeneradas** (`_is_degenerate`: amostra conjunta sem variação, onde
-  Mann-Whitney é indefinido); elas seguem na tabela como descritivas, e `family_size` /
+  só as **degeneradas** (`_is_degenerate`: amostra conjunta sem variação, onde nenhum
+  dos dois testes é definido); elas seguem na tabela como descritivas, e `family_size` /
   `excluded_from_family` vão gravados.
 
 > Para o **porquê** de cada peça — o que a correção de Holm resolve, como o
@@ -336,15 +346,73 @@ py -m src.experiments.multi_run --algorithm both   # gera os dois artefatos (20 
 py -m src.experiments.compare_algorithms           # AG × NSGA-II (scalar_optimum) + Pareto
 py -m src.experiments.compare_algorithms --nsga2-representative best_dominance
 py -m src.experiments.compare_algorithms --control results/controls/multi_run_ga_drift0_dom1.json
+py -m src.experiments.compare_algorithms --baseline results/controls/multi_run_ga_gen226.json --control results/controls/multi_run_hybrid_split0.5_front.json
 ```
 
 Recusa entrada que não descreva o sistema atual (um controle é aceito quando a divergência
 é exatamente o override que ele declara) — a comparação sai carimbada com a configuração
-vigente, e não pode herdar números de outra. E aborta se os dois artefatos não
-compartilharem sementes, semente de validação, sims/matchup e orçamento. Grava em
-`results/multi_run/comparison_ga_vs_nsga2.json` (manchete, `scalar_optimum`),
-`comparison_ga_vs_nsga2_<REP>.json` (outro representante) e
-`results/controls/comparison_ga_vs_<braço>.json` (controles).
+vigente, e não pode herdar números de outra. Aborta se os dois artefatos não
+compartilharem sementes, semente de validação, sims/matchup e população, e se não se
+igualarem nem em gerações nem em avaliações da população (`_budget`). **Toda comparação
+grava o custo dos dois lados** no bloco `budget` (`matched_by`, gerações e avaliações), e
+o relatório o imprime: igualar gerações não iguala custo, e AG × NSGA-II sai com 45.300
+contra 90.300 avaliações à vista. Grava em `results/multi_run/comparison_ga_vs_nsga2.json`
+(manchete, `scalar_optimum`), `comparison_ga_vs_nsga2_<REP>.json` (outro representante) e
+`results/controls/comparison_<base>_vs_<braço>.json` (controles e mesmo custo; `base` é
+`ga` sem `--baseline`).
+
+### `search_cost` — o custo de busca de cada braço
+
+Os braços são igualados por população e gerações, não por custo. Com a rotação do stream,
+o AG escalar reavalia a população inteira por geração e o NSGA-II reavalia pais e filhos
+juntos: com as mesmas 150 gerações, o NSGA-II faz o dobro das avaliações e o híbrido, uma
+vez e meia. O módulo é a contabilidade exata:
+
+| parcela | AG escalar | NSGA-II | híbrido |
+|---|---|---|---|
+| avaliações da população | `pop × (G + 1)` | `pop × (2G + 1)` | NSGA-II com `⌊split·G⌋` + AG com o resto |
+| reavaliações do melhor (gate) | ≤ `G + 2` | 0 | ≤ `G − ⌊split·G⌋ + 2` |
+| confirmações de convergência | disparos gravados × `SIMS_CONVERGENCE_CHECK` | — | idem, na fase escalar |
+
+Cada avaliação simula os 10 pares com `SIMS_PER_MATCHUP` lutas. A reavaliação independente
+e as métricas de identidade ficam de fora: são medição, igual em todos os braços.
+`generations_matching` é o inverso exato — as gerações com que o AG escalar ou o NSGA-II
+fazem um número dado de avaliações — e recusa um alvo sem solução inteira.
+`test_search_cost` roda os três laços com orçamento mínimo, conta os elencos que passam
+pelo round-robin (separando população, reavaliação do melhor e confirmação, esta com o gate
+forçado) e confere contra o modelo.
+
+```bash
+py -m src.experiments.search_cost    # lê todos os multi_run da bateria e de controls/ → results/cost/search_cost.json
+```
+
+### `equal_cost` — os braços de mesmo custo
+
+Uma **vantagem** medida com as mesmas gerações pode estar medindo custo. Quando vence o
+braço mais barato (o AG escalar contra o NSGA-II em equilíbrio), a diferença só reforça o
+resultado; quando vence o mais caro, a comparação precisa ser refeita com as mesmas lutas.
+Cada braço roda um algoritmo com as gerações que igualam **exatamente** as avaliações da
+população de outro braço da bateria, com a amostra do protocolo:
+
+| braço | roda | iguala | pergunta |
+|---|---|---|---|
+| `ga` | AG escalar, 226 gerações | o híbrido (68.100 avaliações) | a identidade que o híbrido ganha do AG sobrevive quando o AG recebe as mesmas lutas? |
+| `nsga2` | NSGA-II, 75 gerações | o AG escalar (45.300 avaliações) | a identidade que o NSGA-II ganha do AG sobrevive com metade das lutas? |
+
+As gerações saem de `search_cost.generations_matching`, não do texto. Com a mesma semente,
+cada braço **repete** o da bateria — população inicial, operadores e streams — e muda só o
+ponto de parada: o AG-226 é o AG escalar continuado por 76 gerações, e o NSGA-II-75 é o
+NSGA-II parado na metade. O artefato vai para `results/controls/multi_run_<algo>_gen<G>.json`
+pelo caminho de avaliação do `multi_run` (`aggregate_algorithm`), com o braço igualado em
+`matched_cost` e o orçamento declarado ao carimbo (`override_budget`), e a comparação é a
+do `compare_algorithms`.
+
+```bash
+py -m src.experiments.equal_cost ga
+py -m src.experiments.compare_algorithms --baseline results/controls/multi_run_ga_gen226.json --control results/controls/multi_run_hybrid_split0.5_front.json
+py -m src.experiments.equal_cost nsga2
+py -m src.experiments.compare_algorithms --control results/controls/multi_run_nsga2_gen75.json
+```
 
 ### `external_validation` — replicação e robustez fora do laço (estilo Ludi)
 

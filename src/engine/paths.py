@@ -27,8 +27,9 @@ MULTI_RUN_COMPARISON_PATH = MULTI_RUN_DIR / "comparison_ga_vs_nsga2.json"
 # fossem repetições da mesma; e uma execução barata gravando em `multi_run_ga.json`
 # **apagaria** horas de bateria em silêncio.
 #
-# CONTROLES — mesma amostra e mesmo orçamento da bateria, com um desvio de DESENHO
-# (λ, semente canônica, seleção, …). São citáveis: é o braço de controle da tese.
+# CONTROLES — a amostra da bateria com um único fator trocado: um desvio de DESENHO com
+# as mesmas gerações (λ, semente canônica, o híbrido), ou as gerações que igualam o custo
+# em lutas de outro braço (`equal_cost`). São citáveis: são os braços de controle da tese.
 CONTROLS_DIR = RESULTS_DIR / "controls"
 # EXPLORATÓRIOS — desviam na amostra ou no orçamento (os sweeps). Servem para ordenar
 # configurações, não para número citável.
@@ -44,3 +45,6 @@ SENSITIVITY_PATH = SENSITIVITY_DIR / "sensitivity_analysis.json"
 
 CYCLE_DIR = RESULTS_DIR / "cycle"
 CYCLE_PATH = CYCLE_DIR / "cycle_structure.json"
+
+COST_DIR = RESULTS_DIR / "cost"
+COST_PATH = COST_DIR / "search_cost.json"

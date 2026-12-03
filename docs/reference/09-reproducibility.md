@@ -33,7 +33,9 @@ bateria completa e os sweeps rodam pelos scripts da raiz (`run_battery.ps1`,
 | `results/single_run/nsga2.json` | `py main.py --algorithm nsga2` |
 | `results/single_run/plots/<timestamp>/` | plots da fronteira |
 | `results/multi_run/multi_run_<algo>.json` | `py -m src.experiments.multi_run` (a bateria) |
-| `results/controls/multi_run_ga_<desvio>.json` | braços de controle (amostra e orçamento do protocolo, um fator de desenho trocado) |
+| `results/controls/multi_run_ga_<desvio>.json` | braços de controle (amostra e gerações do protocolo, um fator de desenho trocado) |
+| `results/controls/multi_run_<algo>_gen<G>.json` | braços de mesmo custo (`equal_cost`): amostra do protocolo, gerações que igualam as avaliações de outro braço |
+| `results/cost/search_cost.json` | custo de busca de cada braço (`search_cost`) |
 | `results/exploratory/multi_run_ga_<desvios>.json` | braços de sweep (`run_sweeps.ps1`) |
 | `results/multi_run/comparison_ga_vs_nsga2.json` | `py -m src.experiments.compare_algorithms` (manchete: `scalar_optimum` + relação de Pareto) |
 | `results/multi_run/comparison_ga_vs_nsga2_<rep>.json` | `py -m src.experiments.compare_algorithms --nsga2-representative <rep>` |

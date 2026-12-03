@@ -382,7 +382,7 @@ acima — a n = 20 fixo, um efeito maior é efeito maior, não inflação amostr
 | procedimento de Holm | `_holm` (idem) |
 | limiares do Â₁₂ | `_effect_magnitude` (idem) |
 | Mann-Whitney | `scipy.stats.mannwhitneyu`, em `compare(a, b, label_a, label_b)` |
-| o que torna dois artefatos comparáveis | `_PAIRED_FIELDS`: sementes, semente de validação, sims/matchup e orçamento |
+| o que torna dois artefatos comparáveis | `_SAMPLE_FIELDS` (sementes, semente de validação, sims/matchup e população) e `_budget`: as mesmas gerações ou as mesmas avaliações da população, com as duas gravadas em `budget` |
 | relação de Pareto por semente (descritiva) | `pareto_relation` |
 
 `compare` é genérico: compara quaisquer dois artefatos do `multi_run` que passem no

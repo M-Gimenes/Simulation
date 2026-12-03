@@ -5,7 +5,8 @@ O ponto do teste: uma métrica sem variação não é um teste, e mantê-la na f
 encarece as outras sem contrapartida. O critério de exclusão tem de ser objetivo
 (decidido pelos dados, não pelos p-valores) e o `nan` tem de ser recusado em vez
 de corromper a ordenação em silêncio. E trocar o representante do NSGA-II tem de
-trocar o registro de cada semente, sem tocar no resto do artefato.
+trocar o registro de cada semente, sem tocar no resto do artefato. O pareamento exige o
+mesmo orçamento, em gerações ou em avaliações da população, e grava o custo dos dois lados.
 
 Rode com: py -m src.tests.test_compare_algorithms
 """
@@ -171,5 +172,39 @@ assert [r["relation"] for r in relation["per_seed"]] == ["domina", "não-dominad
 assert relation["per_seed"][0]["front_points_dominated"] == 1
 assert relation["counts"] == {"domina": 1, "não-dominado": 1, "dominado": 1}
 print("  ✓ as três relações, com a contagem de pontos da fronteira dominados")
+
+# ── 8. Orçamento: gerações iguais ou avaliações iguais, e o custo sempre gravado ──
+
+separator("_budget: pareia por gerações ou por avaliações, e grava as duas")
+
+from src.experiments.compare_algorithms import _budget
+
+
+def _arm(algorithm, generations, split=None):
+    run = {"algorithm": algorithm, "pop_size": 300, "n_generations": generations}
+    if split is not None:
+        run["hybrid_split"] = split
+    return run
+
+
+budget = _budget(_arm("ga", 150), _arm("nsga2", 150))
+assert budget["matched_by"] == "generations"
+assert budget["population_evaluations"] == [45_300, 90_300], (
+    "com as mesmas gerações o NSGA-II faz o dobro das avaliações, e isso fica gravado"
+)
+print("  ✓ AG × NSGA-II: pareados por gerações, com 45.300 contra 90.300 avaliações gravadas")
+
+budget = _budget(_arm("hybrid", 150, 0.5), _arm("ga", 226))
+assert budget["matched_by"] == "population_evaluations"
+assert budget["population_evaluations"] == [68_100, 68_100]
+print("  ✓ híbrido × AG com 226 gerações: pareados pelas 68.100 avaliações")
+
+try:
+    _budget(_arm("ga", 150), _arm("ga", 200))
+except ValueError as exc:
+    assert "não são comparáveis" in str(exc)
+    print("  ✓ nem gerações nem avaliações iguais: recusado")
+else:
+    raise AssertionError("pareou dois braços de orçamentos diferentes")
 
 separator("Todos os testes de compare_algorithms passaram ✓")

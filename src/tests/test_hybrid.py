@@ -2,9 +2,11 @@
 Smoke test do híbrido NSGA-II → AG escalar.
 
 O que este teste protege são as três coisas que tornam o braço comparável ao AG escalar:
-o **orçamento** somar exatamente o do escalar sozinho, o **stream** da fase 2 continuar a
-rotação em vez de reciclar o da fase 1, e `converged_at` vir na escala do run inteiro.
-Sem qualquer uma delas o híbrido venceria a comparação por um artefato.
+as **gerações** somarem exatamente as do escalar sozinho, o **stream** da fase 2 continuar
+a rotação em vez de reciclar o da fase 1, e `converged_at` vir na escala do run inteiro.
+Sem qualquer uma delas o híbrido venceria a comparação por um artefato. Gerações iguais
+não são custo igual — a fase de Pareto reavalia os pais —, e o custo em lutas é contado
+e conferido em `test_search_cost`.
 
 Tudo roda sob `if __name__ == "__main__"`: o híbrido usa o pool persistente, e no Windows
 os workers re-importam o módulo de entrada — código de teste no nível do módulo viraria
@@ -41,7 +43,7 @@ class _FakeScalar:
 
 
 def test_budget_splits_exactly():
-    separator("orçamento: as duas fases somam n_generations")
+    separator("gerações: as duas fases somam n_generations")
     for split in (0.25, 0.5, 0.75):
         result = hybrid.run(seed=7, verbose=False, pop_size=POP, n_generations=GENS,
                             split=split)
@@ -53,7 +55,7 @@ def test_budget_splits_exactly():
         assert result.generations_pareto == int(GENS * split)
         print(f"  ✓ split {split}: {result.generations_pareto} Pareto + "
               f"{result.generations_scalar} escalar = {GENS}")
-    print("    (é o que torna a comparação com o AG escalar de ORÇAMENTO IGUAL)")
+    print("    (é o que iguala o híbrido ao AG escalar em GERAÇÕES; o custo em lutas é outro)")
 
 
 def test_phase_two_continues_the_stream_rotation():

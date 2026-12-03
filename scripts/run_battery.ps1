@@ -8,8 +8,11 @@
 # e ordenacao transfere de orcamento; numero citavel nao. Os artefatos deles vao para
 # results/exploratory/, fora dos caminhos que o compare_algorithms le.
 #
-# OS CONTROLES ESTAO AQUI: tem a amostra e o orcamento da bateria (n = 20, pop 300 x 150),
-# mudam um unico fator de desenho e sao citaveis. Vao para results/controls/.
+# OS CONTROLES ESTAO AQUI: tem a amostra da bateria (n = 20, pop 300), mudam um unico
+# fator e sao citaveis. Vao para results/controls/. Os de desenho (lambda, semente, o
+# hibrido) mantem as 150 geracoes; os de MESMO CUSTO (equal_cost) trocam so as geracoes,
+# para igualar as lutas simuladas de outro braco - gerar 150 geracoes nao iguala custo,
+# porque o NSGA-II reavalia os pais a cada geracao.
 #
 # ORDEM ENTRE OS DOIS SCRIPTS: rode run_sweeps.ps1 ANTES. Implementar um braco de sweep
 # mexe no motor (operators.py, fitness.py), e mexer no motor depois da bateria faria 8h de
@@ -58,7 +61,7 @@ if (-not $hybridArtifact) { throw "Nao consegui derivar o caminho do braco hibri
 # de comparacao levam segundos.
 #
 # Ordem deliberada: a comparacao entre algoritmos primeiro, depois os CONTROLES (mesma
-# amostra e mesmo orcamento, um fator de desenho trocado), depois os individuos da seed 42
+# amostra e mesmas geracoes, um fator de desenho trocado), depois os individuos da seed 42
 # e as metricas post-hoc. Uma interrupcao no meio ainda deixa o que ja rodou completo e
 # citavel.
 $passos = @(
@@ -133,6 +136,28 @@ $passos = @(
 
     @{ N = 19; Min = 1; Nome = "compare_algorithms: AG escalar x hibrido"
        Args = @("-m", "src.experiments.compare_algorithms", "--control", $hybridArtifact) }
+
+    # --- MESMO CUSTO: as vantagens medidas acima refeitas com as mesmas lutas simuladas ---
+    # As geracoes saem de search_cost.generations_matching: o AG escalar com 226 faz as
+    # 68.100 avaliacoes do hibrido, e o NSGA-II com 75 as 45.300 do AG escalar. Com a
+    # mesma semente, cada braco repete o da bateria e so muda onde para.
+    @{ N = 20; Min = 104; Nome = "mesmo custo: AG escalar com as lutas do hibrido"
+       Args = @("-m", "src.experiments.equal_cost", "ga") }
+
+    @{ N = 21; Min = 1; Nome = "compare_algorithms: AG escalar de mesmo custo x hibrido"
+       Args = @("-m", "src.experiments.compare_algorithms", "--baseline",
+                "results\controls\multi_run_ga_gen226.json", "--control", $hybridArtifact) }
+
+    @{ N = 22; Min = 69; Nome = "mesmo custo: NSGA-II com as lutas do AG escalar"
+       Args = @("-m", "src.experiments.equal_cost", "nsga2") }
+
+    @{ N = 23; Min = 1; Nome = "compare_algorithms: AG escalar x NSGA-II de mesmo custo"
+       Args = @("-m", "src.experiments.compare_algorithms", "--control",
+                "results\controls\multi_run_nsga2_gen75.json") }
+
+    # Le todos os multi_run da bateria e dos controles: por isso e o ultimo passo.
+    @{ N = 24; Min = 1; Nome = "search_cost (avaliacoes e lutas de cada braco)"
+       Args = @("-m", "src.experiments.search_cost") }
 )
 
 $restantes = @($passos | Where-Object { $_.N -ge $From })

@@ -70,6 +70,8 @@ py -m src.experiments.baselines --evolved             # modelos nulos: piso/teto
 py -m src.experiments.cycle_structure                 # o ciclo autoral a 16.000 lutas/par (falsificacao)
 py -m src.experiments.multi_run --algorithm hybrid    # o terceiro braco: NSGA-II -> AG escalar
 py -m src.experiments.hybrid_choice                   # o criterio que escolhe a config do hibrido
+py -m src.experiments.equal_cost ga                   # AG escalar com as lutas do hibrido (mesmo custo)
+py -m src.experiments.search_cost                     # avaliacoes e lutas simuladas de cada braco
 
 # src.visualization
 py -m src.visualization.web_viewer                    # browser viewer em localhost:8080
@@ -84,7 +86,7 @@ só lista e estima o custo); o `run_overnight.ps1` não tem `-WhatIf` — chamad
 
 ```powershell
 .\scripts\run_sweeps.ps1        # 22 bracos exploratorios em orcamento reduzido (~2h30)
-.\scripts\run_battery.ps1       # a bateria citavel, n = 20 sementes, 19 passos (~8h)
+.\scripts\run_battery.ps1       # a bateria citavel, n = 20 sementes, 24 passos (~11h)
 .\scripts\run_overnight.ps1     # encadeia sweeps + bateria e roda desassistido
 ```
 
@@ -139,4 +141,5 @@ py -m src.tests.test_provenance
 py -m src.tests.test_archetype_validator
 py -m src.tests.test_compare_algorithms
 py -m src.tests.test_multi_run
+py -m src.tests.test_search_cost
 ```

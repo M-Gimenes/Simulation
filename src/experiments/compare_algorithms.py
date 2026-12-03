@@ -1,22 +1,23 @@
 """compare_algorithms.py — comparação estatística entre dois conjuntos de execuções.
 
 O `multi_run` agrega média ± desvio de cada configuração, mas média ± desvio não decide
-se a diferença entre duas é real ou ruído de amostragem. Dois usos, o mesmo aparato:
+se a diferença entre duas é real ou ruído de amostragem. Três usos, o mesmo aparato:
 
   • **AG escalar × NSGA-II** (default) — a comparação entre algoritmos;
   • **AG escalar × controle** (`--control`) — a bateria contra um braço que difere dela
-    num único fator de desenho, com a mesma amostra e o mesmo orçamento: `λ_drift = 0`
-    (quanto da identidade o termo de drift segura) ou sem a semente canônica (quanto da
-    diferença entre os algoritmos é só inicialização).
+    num único fator de desenho, com a mesma amostra e as mesmas gerações: `λ_drift = 0`
+    (quanto da identidade o termo de drift segura), sem a semente canônica (quanto da
+    diferença entre os algoritmos é só inicialização) ou o híbrido;
+  • **dois braços de mesmo custo** (`--baseline` + `--control`) — um braço de
+    `equal_cost` contra o braço cujas lutas ele iguala.
 
 Como recomendado para comparação de algoritmos estocásticos (Derrac et al. 2011; Arcuri
 & Briand 2011), sobre as amostras já gravadas:
 
-  • **Mann-Whitney U** bicaudal — teste não-paramétrico para duas amostras
-    independentes (não assume normalidade; as amostras são pequenas e limitadas
-    por baixo em 0). Com `method="auto"` o SciPy usa a aproximação assintótica com
-    correção de empates nesses tamanhos de amostra — conservadora (p maior que o
-    exato), e a única válida para as métricas inteiras, que empatam muito;
+  • **Wilcoxon pareado** bicaudal — os dois braços rodam as mesmas sementes, e a
+    semente fixa população inicial, operadores e stream de avaliação nos dois (ver
+    `compare`). O **Mann-Whitney U** não-pareado sai ao lado, fora da família, para
+    conferir que nenhuma conclusão depende da escolha do teste;
   • **Â₁₂ de Vargha-Delaney** — tamanho de efeito: probabilidade de uma execução da
     primeira configuração produzir valor maior que uma da segunda (0.5 = sem efeito);
   • **correção de Holm-Bonferroni** sobre a família de métricas testadas — sem
@@ -24,12 +25,15 @@ Como recomendado para comparação de algoritmos estocásticos (Derrac et al. 20
     família exclui métricas **degeneradas** (amostra conjunta sem variação): elas
     não são teste, e deixá-las dentro encareceria as demais de graça.
 
-A família é a mesma nos dois usos — equilíbrio e identidade, as duas metades da pergunta
-de pesquisa —, então nenhuma comparação escolhe as métricas depois de ver os dados.
+A família é a mesma em todos os usos — equilíbrio e identidade, as duas metades da
+pergunta de pesquisa —, então nenhuma comparação escolhe as métricas depois de ver os dados.
 
 Não roda nada: lê os artefatos do `multi_run`. Se algum deles não descreve o sistema
-atual (um controle pode divergir só pelo override que declara), ou se eles não
-compartilham sementes, semente de validação, sims/matchup e orçamento, o tool aborta.
+atual (um controle pode divergir só pelo override que declara), se eles não compartilham
+sementes, semente de validação, sims/matchup e população, ou se não se igualam nem em
+gerações nem em avaliações da população, o tool aborta. Toda comparação registra o custo
+de busca dos dois lados (`budget`): igualar gerações não iguala custo, e o NSGA-II faz o
+dobro das avaliações do AG escalar com as mesmas gerações.
 
 O NSGA-II entra pelo representante registrado no artefato (`scalar_optimum` na bateria,
 o comparável do escalar). Como o `multi_run` grava os cinco representantes de cada
@@ -43,6 +47,7 @@ Uso:
     py -m src.experiments.compare_algorithms           # AG × NSGA-II
     py -m src.experiments.compare_algorithms --nsga2-representative best_dominance
     py -m src.experiments.compare_algorithms --control results/controls/multi_run_ga_drift0_dom1.json
+    py -m src.experiments.compare_algorithms --baseline results/controls/multi_run_ga_gen226.json --control results/controls/multi_run_hybrid_split0.5_front.json
 """
 
 from __future__ import annotations
@@ -67,6 +72,7 @@ from src.engine.paths import (
     PROJECT_ROOT,
 )
 from src.engine.provenance import refuse_if_stale, stamp
+from src.experiments.search_cost import population_evaluations
 
 ALPHA = 0.05
 
@@ -81,8 +87,9 @@ METRICS: List[Tuple[str, str, str]] = [
     ("rank_agreement",       "concordância de ranking (τ)",    "higher"),
 ]
 
-# Os campos que tornam dois artefatos comparáveis: mesma amostra e mesmo orçamento.
-_PAIRED_FIELDS = ("seeds", "validation_seed", "sims_per_matchup", "pop_size", "n_generations")
+# A amostra que torna dois artefatos pareáveis: as mesmas execuções, reavaliadas do mesmo
+# jeito. O orçamento é checado à parte, em `_budget`.
+_SAMPLE_FIELDS = ("seeds", "validation_seed", "sims_per_matchup", "pop_size")
 
 
 def _load(path: Path, allow_experiment_arm: bool = False) -> dict:
@@ -129,8 +136,37 @@ def with_representative(nsga2: dict, name: str) -> dict:
     return {**nsga2, "per_seed": per_seed, "nsga2_representative": name}
 
 
-def _check_comparable(a: dict, b: dict) -> None:
-    for field in _PAIRED_FIELDS:
+def _population_evaluations(run: dict) -> int:
+    return population_evaluations(run["algorithm"], run["pop_size"], run["n_generations"],
+                                  run.get("hybrid_split"))
+
+
+def _budget(a: dict, b: dict) -> dict:
+    """Como os dois braços se igualam em orçamento, com o custo de busca de cada um.
+
+    A bateria iguala por gerações, o que não iguala custo — com as mesmas gerações o
+    NSGA-II faz o dobro das avaliações do AG escalar —, e por isso as avaliações vão
+    gravadas em toda comparação. Os braços de `equal_cost` igualam pelas avaliações da
+    população. Dois braços que não se igualam em nenhum dos dois não são comparáveis."""
+    generations = [a["n_generations"], b["n_generations"]]
+    evaluations = [_population_evaluations(a), _population_evaluations(b)]
+    if generations[0] == generations[1]:
+        matched_by = "generations"
+    elif evaluations[0] == evaluations[1]:
+        matched_by = "population_evaluations"
+    else:
+        raise ValueError(
+            f"Os dois multi_run não se igualam em gerações ({generations[0]} vs "
+            f"{generations[1]}) nem em avaliações da população ({evaluations[0]} vs "
+            f"{evaluations[1]}) — não são comparáveis."
+        )
+    return {"matched_by": matched_by, "n_generations": generations,
+            "population_evaluations": evaluations}
+
+
+def _check_comparable(a: dict, b: dict) -> dict:
+    """Recusa dois artefatos que não pareiam; devolve o orçamento que os iguala."""
+    for field in _SAMPLE_FIELDS:
         if a[field] != b[field]:
             raise ValueError(
                 f"Os dois multi_run divergem em '{field}' "
@@ -144,6 +180,7 @@ def _check_comparable(a: dict, b: dict) -> None:
                 f"O multi_run de '{run['algorithm']}' não traz {', '.join(missing)} — "
                 f"foi gerado por uma versão anterior do multi_run. Rode de novo."
             )
+    return _budget(a, b)
 
 
 def _samples(run: dict, key: str) -> List[float]:
@@ -227,7 +264,7 @@ def compare(a: dict, b: dict, label_a: str, label_b: str) -> dict:
     p-hacking, e a troca nasceu de uma auditoria do desenho, não de um p-valor. A defesa
     é não esconder nada: a família de Holm é montada sobre o pareado, o não-pareado vem
     na mesma tabela, e quem lê confere que as conclusões não dependem da escolha."""
-    _check_comparable(a, b)
+    budget = _check_comparable(a, b)
 
     tests: List[dict] = []
     for key, label, direction in METRICS:
@@ -296,6 +333,7 @@ def compare(a: dict, b: dict, label_a: str, label_b: str) -> dict:
         "seeds": a["seeds"],
         "validation_seed": a["validation_seed"],
         "sims_per_matchup": a["sims_per_matchup"],
+        "budget": budget,
         "family_size": len(family),
         "excluded_from_family": [t["metric"] for t in tests if t["degenerate"]],
         "metrics": tests,
@@ -379,6 +417,13 @@ def print_report(result: dict) -> None:
     print(f"  {result['test']} + {result['effect_size']} + {result['correction']} "
           f"(alfa={result['alpha']}, família de {result['family_size']})")
     print(f"  ao lado, como robustez: {result['test_secondary']}")
+    budget = result["budget"]
+    matched_by = ("gerações" if budget["matched_by"] == "generations"
+                  else "avaliações da população")
+    gens_a, gens_b = budget["n_generations"]
+    evals_a, evals_b = budget["population_evaluations"]
+    print(f"  orçamento igualado por {matched_by} — gerações {gens_a} vs {gens_b}, "
+          f"avaliações da população {evals_a:,} vs {evals_b:,}")
     print("=" * 84)
     print(f"  {'métrica':<34}{'mediana ' + a[:10]:>18}{'mediana ' + b[:10]:>18}"
           f"{'p (Holm)':>9}{'A12':>6}{'p n-pareado':>13}")
@@ -445,9 +490,10 @@ def print_report(result: dict) -> None:
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Mann-Whitney U + Â₁₂ + Holm sobre os "
+    parser = argparse.ArgumentParser(description="Wilcoxon pareado + Â₁₂ + Holm sobre os "
                                                  "artefatos do multi_run: AG × NSGA-II, "
-                                                 "ou AG × um controle")
+                                                 "AG × um controle, ou dois braços de "
+                                                 "mesmo custo")
     parser.add_argument("--nsga2-representative", metavar="REP", default=None,
                         help="Ponto da fronteira que representa o NSGA-II (default: o "
                              "registrado no artefato). Outro ponto grava em "
@@ -455,7 +501,17 @@ def parse_args():
     parser.add_argument("--control", metavar="PATH", type=Path, default=None,
                         help="Compara a bateria do AG com este artefato de controle (de "
                              "results/controls/) em vez de com o NSGA-II")
-    return parser.parse_args()
+    parser.add_argument("--baseline", metavar="PATH", type=Path, default=None,
+                        help="Com --control: o braço de results/controls/ que ocupa o "
+                             "lugar da bateria do AG (default: a bateria do AG)")
+    args = parser.parse_args()
+    if args.baseline is not None and args.control is None:
+        parser.error("--baseline só faz sentido com --control")
+    return args
+
+
+def _arm(path: Path) -> str:
+    return path.stem.removeprefix("multi_run_")
 
 
 def _save(result: dict, path: Path) -> None:
@@ -468,17 +524,23 @@ def _save(result: dict, path: Path) -> None:
 
 def main() -> None:
     args = parse_args()
-    ga = _load(MULTI_RUN_GA_PATH)
 
     if args.control is not None:
+        if args.baseline is None:
+            baseline, baseline_arm, baseline_label = _load(MULTI_RUN_GA_PATH), "ga", "AG"
+        else:
+            baseline_path = args.baseline.resolve()
+            baseline = _load(baseline_path, allow_experiment_arm=True)
+            baseline_arm = baseline_label = _arm(baseline_path)
         control_path = args.control.resolve()
         control = _load(control_path, allow_experiment_arm=True)
-        arm = control_path.stem.removeprefix("multi_run_")
-        result = compare(ga, control, "AG", arm)
+        arm = _arm(control_path)
+        result = compare(baseline, control, baseline_label, arm)
         print_report(result)
-        _save(result, CONTROLS_DIR / f"comparison_ga_vs_{arm}.json")
+        _save(result, CONTROLS_DIR / f"comparison_{baseline_arm}_vs_{arm}.json")
         return
 
+    ga = _load(MULTI_RUN_GA_PATH)
     nsga2 = _load(MULTI_RUN_NSGA2_PATH)
     recorded = nsga2["nsga2_representative"]
     representative = args.nsga2_representative or recorded
