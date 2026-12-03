@@ -1,0 +1,321 @@
+{
+  "provenance": {
+    "generated_at": "2026-12-02T21:27:24-03:00",
+    "fingerprint": "92b3ca4aefae",
+    "engine_digest": "cbb81a8a540d",
+    "archetypes_digest": "e37725dd4b7c",
+    "config": {
+      "ACTION_PERSISTENCE_SUBTICKS": 5,
+      "ATTRIBUTE_BOUNDS": [
+        [
+          250.0,
+          450.0
+        ],
+        [
+          15.0,
+          30.0
+        ],
+        [
+          1.0,
+          5.0
+        ],
+        [
+          5.0,
+          20.0
+        ],
+        [
+          1.0,
+          5.0
+        ],
+        [
+          0.0,
+          0.6
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "ATTRIBUTE_MUTATION_SIGMA": 0.1,
+      "ATTRIBUTE_NAMES": [
+        "hp",
+        "damage",
+        "attack_cooldown",
+        "range",
+        "speed",
+        "stun",
+        "knockback",
+        "grab_power"
+      ],
+      "CONVERGENCE_SEED_OFFSET": 100000,
+      "DEFEND_DAMAGE_REDUCTION": 0.6,
+      "DOMINANCE_CAP_WEIGHT": 0.5,
+      "DOMINANCE_DECIS_WEIGHT": 0.5,
+      "DOMINANCE_GLOBAL_WEIGHT": 1.0,
+      "DRIFT_DEFINING_WEIGHT": 3.0,
+      "ELITE_RATE": 0.1,
+      "EXTERNAL_VALIDATION_N_SEEDS": 10,
+      "EXTERNAL_VALIDATION_RULE_PERTURBATIONS": [
+        [
+          "INITIAL_DISTANCE",
+          40.0
+        ],
+        [
+          "INITIAL_DISTANCE",
+          60.0
+        ],
+        [
+          "FIELD_SIZE",
+          80.0
+        ],
+        [
+          "FIELD_SIZE",
+          120.0
+        ],
+        [
+          "ACTION_PERSISTENCE_SUBTICKS",
+          4
+        ],
+        [
+          "ACTION_PERSISTENCE_SUBTICKS",
+          6
+        ],
+        [
+          "DEFEND_DAMAGE_REDUCTION",
+          0.55
+        ],
+        [
+          "DEFEND_DAMAGE_REDUCTION",
+          0.65
+        ]
+      ],
+      "EXTERNAL_VALIDATION_SEED_START": 10000,
+      "EXTERNAL_VALIDATION_SIMS": 500,
+      "FIELD_SIZE": 100,
+      "GA_CANONICAL_SEED": true,
+      "GENERATION_SEED_STRIDE": 1000,
+      "GENE_BOUNDS": [
+        [
+          250.0,
+          450.0
+        ],
+        [
+          15.0,
+          30.0
+        ],
+        [
+          1.0,
+          5.0
+        ],
+        [
+          5.0,
+          20.0
+        ],
+        [
+          1.0,
+          5.0
+        ],
+        [
+          0.0,
+          0.6
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "GENE_NAMES": [
+        "hp",
+        "damage",
+        "attack_cooldown",
+        "range",
+        "speed",
+        "stun",
+        "knockback",
+        "grab_power",
+        "w_retreat",
+        "w_defend",
+        "w_aggressiveness"
+      ],
+      "GLOBAL_CONVERGENCE_THRESHOLD": 0.1,
+      "HYPERVOLUME_REFERENCE": [
+        1.3,
+        0.4
+      ],
+      "IDENTITY_BEHAVIORAL_SIMS": 200,
+      "INITIAL_DISTANCE": 50,
+      "LAMBDA_DOMINANCE": 1.0,
+      "LAMBDA_DRIFT": 1.0,
+      "MATCHUP_FLOOR": 0.02,
+      "MATCHUP_THRESHOLD": 0.2,
+      "MATCHUP_WR_CAP": 0.15,
+      "MAX_GENERATIONS": 150,
+      "MAX_TICKS": 2500,
+      "MULTI_RUN_SEED_START": 42,
+      "MULTI_RUN_SIMS": 1000,
+      "MULTI_RUN_VALIDATION_SEED": 9999,
+      "MUTATION_RATE": 0.05,
+      "NSGA2_GENERATIONS": 150,
+      "NSGA2_OBJECTIVES": [
+        "dominance_penalty",
+        "drift_penalty"
+      ],
+      "NSGA2_POP_SIZE": 300,
+      "POPULATION_SIZE": 300,
+      "SIMS_CONVERGENCE_CHECK": 200,
+      "SIMS_PER_MATCHUP": 150,
+      "TICK_SCALE": 5,
+      "TOURNAMENT_SIZE": 3,
+      "WEIGHT_BOUNDS": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "WEIGHT_MUTATION_SIGMA": 0.025,
+      "WEIGHT_NAMES": [
+        "w_retreat",
+        "w_defend",
+        "w_aggressiveness"
+      ]
+    },
+    "measurement": {
+      "tool": "src.experiments.search_cost",
+      "modules": [
+        "src.experiments.search_cost"
+      ],
+      "digest": "45b66804107b"
+    }
+  },
+  "pairs": 10,
+  "sims_per_matchup": 150,
+  "sims_convergence_check": 200,
+  "arms": {
+    "ga": {
+      "algorithm": "ga",
+      "pop_size": 300,
+      "n_generations": 150,
+      "hybrid_split": null,
+      "population_evaluations": 45300,
+      "best_reevaluations_max": 152,
+      "confirmations_mean": 3.5,
+      "fights_population": 67950000,
+      "fights_best_max": 228000,
+      "fights_confirmations_mean": 7000.0,
+      "fights_total": 68185000.0,
+      "relative_to_ga": 1.0
+    },
+    "nsga2": {
+      "algorithm": "nsga2",
+      "pop_size": 300,
+      "n_generations": 150,
+      "hybrid_split": null,
+      "population_evaluations": 90300,
+      "best_reevaluations_max": 0,
+      "confirmations_mean": 0.0,
+      "fights_population": 135450000,
+      "fights_best_max": 0,
+      "fights_confirmations_mean": 0.0,
+      "fights_total": 135450000.0,
+      "relative_to_ga": 1.9865072963261714
+    },
+    "ga_drift0_dom1": {
+      "algorithm": "ga",
+      "pop_size": 300,
+      "n_generations": 150,
+      "hybrid_split": null,
+      "population_evaluations": 45300,
+      "best_reevaluations_max": 152,
+      "confirmations_mean": 3.05,
+      "fights_population": 67950000,
+      "fights_best_max": 228000,
+      "fights_confirmations_mean": 6100.0,
+      "fights_total": 68184100.0,
+      "relative_to_ga": 0.9999868006159712
+    },
+    "ga_gen226": {
+      "algorithm": "ga",
+      "pop_size": 300,
+      "n_generations": 226,
+      "hybrid_split": null,
+      "population_evaluations": 68100,
+      "best_reevaluations_max": 228,
+      "confirmations_mean": 3.5,
+      "fights_population": 102150000,
+      "fights_best_max": 342000,
+      "fights_confirmations_mean": 7000.0,
+      "fights_total": 102499000.0,
+      "relative_to_ga": 1.5032485150692967
+    },
+    "ga_unseeded": {
+      "algorithm": "ga",
+      "pop_size": 300,
+      "n_generations": 150,
+      "hybrid_split": null,
+      "population_evaluations": 45300,
+      "best_reevaluations_max": 152,
+      "confirmations_mean": 2.7,
+      "fights_population": 67950000,
+      "fights_best_max": 228000,
+      "fights_confirmations_mean": 5400.0,
+      "fights_total": 68183400.0,
+      "relative_to_ga": 0.9999765344283933
+    },
+    "hybrid_split0.5_front": {
+      "algorithm": "hybrid",
+      "pop_size": 300,
+      "n_generations": 150,
+      "hybrid_split": 0.5,
+      "population_evaluations": 68100,
+      "best_reevaluations_max": 77,
+      "confirmations_mean": 5.15,
+      "fights_population": 102150000,
+      "fights_best_max": 115500,
+      "fights_confirmations_mean": 10300.0,
+      "fights_total": 102275800.0,
+      "relative_to_ga": 1.499975067830168
+    },
+    "nsga2_gen75": {
+      "algorithm": "nsga2",
+      "pop_size": 300,
+      "n_generations": 75,
+      "hybrid_split": null,
+      "population_evaluations": 45300,
+      "best_reevaluations_max": 0,
+      "confirmations_mean": 0.0,
+      "fights_population": 67950000,
+      "fights_best_max": 0,
+      "fights_confirmations_mean": 0.0,
+      "fights_total": 67950000.0,
+      "relative_to_ga": 0.9965534941702721
+    }
+  }
+}

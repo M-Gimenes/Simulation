@@ -1,6 +1,6 @@
 {
   "provenance": {
-    "generated_at": "2026-09-23T06:12:34-03:00",
+    "generated_at": "2026-12-02T17:37:03-03:00",
     "fingerprint": "92b3ca4aefae",
     "engine_digest": "cbb81a8a540d",
     "archetypes_digest": "e37725dd4b7c",
@@ -210,9 +210,10 @@
     "measurement": {
       "tool": "src.experiments.compare_algorithms",
       "modules": [
-        "src.experiments.compare_algorithms"
+        "src.experiments.compare_algorithms",
+        "src.experiments.search_cost"
       ],
-      "digest": "c3514eb436ea"
+      "digest": "2d4c4dd154ae"
     }
   },
   "a": "AG",
@@ -247,6 +248,17 @@
   ],
   "validation_seed": 9999,
   "sims_per_matchup": 1000,
+  "budget": {
+    "matched_by": "generations",
+    "n_generations": [
+      150,
+      150
+    ],
+    "population_evaluations": [
+      45300,
+      45300
+    ]
+  },
   "family_size": 6,
   "excluded_from_family": [
     "n_chars_balanced"

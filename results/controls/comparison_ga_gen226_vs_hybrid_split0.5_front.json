@@ -1,0 +1,397 @@
+{
+  "provenance": {
+    "generated_at": "2026-12-02T19:41:40-03:00",
+    "fingerprint": "92b3ca4aefae",
+    "engine_digest": "cbb81a8a540d",
+    "archetypes_digest": "e37725dd4b7c",
+    "config": {
+      "ACTION_PERSISTENCE_SUBTICKS": 5,
+      "ATTRIBUTE_BOUNDS": [
+        [
+          250.0,
+          450.0
+        ],
+        [
+          15.0,
+          30.0
+        ],
+        [
+          1.0,
+          5.0
+        ],
+        [
+          5.0,
+          20.0
+        ],
+        [
+          1.0,
+          5.0
+        ],
+        [
+          0.0,
+          0.6
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "ATTRIBUTE_MUTATION_SIGMA": 0.1,
+      "ATTRIBUTE_NAMES": [
+        "hp",
+        "damage",
+        "attack_cooldown",
+        "range",
+        "speed",
+        "stun",
+        "knockback",
+        "grab_power"
+      ],
+      "CONVERGENCE_SEED_OFFSET": 100000,
+      "DEFEND_DAMAGE_REDUCTION": 0.6,
+      "DOMINANCE_CAP_WEIGHT": 0.5,
+      "DOMINANCE_DECIS_WEIGHT": 0.5,
+      "DOMINANCE_GLOBAL_WEIGHT": 1.0,
+      "DRIFT_DEFINING_WEIGHT": 3.0,
+      "ELITE_RATE": 0.1,
+      "EXTERNAL_VALIDATION_N_SEEDS": 10,
+      "EXTERNAL_VALIDATION_RULE_PERTURBATIONS": [
+        [
+          "INITIAL_DISTANCE",
+          40.0
+        ],
+        [
+          "INITIAL_DISTANCE",
+          60.0
+        ],
+        [
+          "FIELD_SIZE",
+          80.0
+        ],
+        [
+          "FIELD_SIZE",
+          120.0
+        ],
+        [
+          "ACTION_PERSISTENCE_SUBTICKS",
+          4
+        ],
+        [
+          "ACTION_PERSISTENCE_SUBTICKS",
+          6
+        ],
+        [
+          "DEFEND_DAMAGE_REDUCTION",
+          0.55
+        ],
+        [
+          "DEFEND_DAMAGE_REDUCTION",
+          0.65
+        ]
+      ],
+      "EXTERNAL_VALIDATION_SEED_START": 10000,
+      "EXTERNAL_VALIDATION_SIMS": 500,
+      "FIELD_SIZE": 100,
+      "GA_CANONICAL_SEED": true,
+      "GENERATION_SEED_STRIDE": 1000,
+      "GENE_BOUNDS": [
+        [
+          250.0,
+          450.0
+        ],
+        [
+          15.0,
+          30.0
+        ],
+        [
+          1.0,
+          5.0
+        ],
+        [
+          5.0,
+          20.0
+        ],
+        [
+          1.0,
+          5.0
+        ],
+        [
+          0.0,
+          0.6
+        ],
+        [
+          0.0,
+          3.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "GENE_NAMES": [
+        "hp",
+        "damage",
+        "attack_cooldown",
+        "range",
+        "speed",
+        "stun",
+        "knockback",
+        "grab_power",
+        "w_retreat",
+        "w_defend",
+        "w_aggressiveness"
+      ],
+      "GLOBAL_CONVERGENCE_THRESHOLD": 0.1,
+      "HYPERVOLUME_REFERENCE": [
+        1.3,
+        0.4
+      ],
+      "IDENTITY_BEHAVIORAL_SIMS": 200,
+      "INITIAL_DISTANCE": 50,
+      "LAMBDA_DOMINANCE": 1.0,
+      "LAMBDA_DRIFT": 1.0,
+      "MATCHUP_FLOOR": 0.02,
+      "MATCHUP_THRESHOLD": 0.2,
+      "MATCHUP_WR_CAP": 0.15,
+      "MAX_GENERATIONS": 150,
+      "MAX_TICKS": 2500,
+      "MULTI_RUN_SEED_START": 42,
+      "MULTI_RUN_SIMS": 1000,
+      "MULTI_RUN_VALIDATION_SEED": 9999,
+      "MUTATION_RATE": 0.05,
+      "NSGA2_GENERATIONS": 150,
+      "NSGA2_OBJECTIVES": [
+        "dominance_penalty",
+        "drift_penalty"
+      ],
+      "NSGA2_POP_SIZE": 300,
+      "POPULATION_SIZE": 300,
+      "SIMS_CONVERGENCE_CHECK": 200,
+      "SIMS_PER_MATCHUP": 150,
+      "TICK_SCALE": 5,
+      "TOURNAMENT_SIZE": 3,
+      "WEIGHT_BOUNDS": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "WEIGHT_MUTATION_SIGMA": 0.025,
+      "WEIGHT_NAMES": [
+        "w_retreat",
+        "w_defend",
+        "w_aggressiveness"
+      ]
+    },
+    "measurement": {
+      "tool": "src.experiments.compare_algorithms",
+      "modules": [
+        "src.experiments.compare_algorithms",
+        "src.experiments.search_cost"
+      ],
+      "digest": "2d4c4dd154ae"
+    }
+  },
+  "a": "ga_gen226",
+  "b": "hybrid_split0.5_front",
+  "test": "Wilcoxon signed-rank pareado (bicaudal)",
+  "test_secondary": "Mann-Whitney U (bicaudal, não-pareado) — reportado como robustez",
+  "effect_size": "Vargha-Delaney A12 (a vs b)",
+  "correction": "Holm-Bonferroni",
+  "alpha": 0.05,
+  "n_seeds": 20,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61
+  ],
+  "validation_seed": 9999,
+  "sims_per_matchup": 1000,
+  "budget": {
+    "matched_by": "population_evaluations",
+    "n_generations": [
+      226,
+      150
+    ],
+    "population_evaluations": [
+      68100,
+      68100
+    ]
+  },
+  "family_size": 6,
+  "excluded_from_family": [
+    "n_chars_balanced"
+  ],
+  "metrics": [
+    {
+      "metric": "dominance_penalty",
+      "label": "dominance_penalty",
+      "better_is": "lower",
+      "median_a": 0.03252501060298614,
+      "median_b": 0.028678726018699276,
+      "w_statistic": 98.0,
+      "p_value": 0.8123550415039062,
+      "p_value_unpaired": 0.7763905055505131,
+      "a12_a_vs_b": 0.5275,
+      "better": "b",
+      "degenerate": false,
+      "p_holm": 0.8123550415039062,
+      "significant": false,
+      "effect_magnitude": "desprezível"
+    },
+    {
+      "metric": "n_hard_counters",
+      "label": "hard-counters por execução",
+      "better_is": "lower",
+      "median_a": 0.0,
+      "median_b": 0.0,
+      "w_statistic": 6.0,
+      "p_value": 0.31731050786291415,
+      "p_value_unpaired": 0.37095103453309664,
+      "a12_a_vs_b": 0.4475,
+      "better": "empate",
+      "degenerate": false,
+      "p_holm": 0.6346210157258283,
+      "significant": false,
+      "effect_magnitude": "desprezível"
+    },
+    {
+      "metric": "n_chars_balanced",
+      "label": "bonecos em banda por execução",
+      "better_is": "higher",
+      "median_a": 5.0,
+      "median_b": 5.0,
+      "w_statistic": null,
+      "p_value": null,
+      "p_value_unpaired": null,
+      "a12_a_vs_b": 0.5,
+      "better": "empate",
+      "degenerate": true,
+      "effect_magnitude": "desprezível",
+      "p_holm": null,
+      "significant": false
+    },
+    {
+      "metric": "drift_penalty",
+      "label": "drift_penalty",
+      "better_is": "lower",
+      "median_a": 0.23624018357891283,
+      "median_b": 0.16625867778961967,
+      "w_statistic": 0.0,
+      "p_value": 1.9073486328125e-06,
+      "p_value_unpaired": 9.126646630193904e-07,
+      "a12_a_vs_b": 0.955,
+      "better": "b",
+      "degenerate": false,
+      "p_holm": 1.1444091796875e-05,
+      "significant": true,
+      "effect_magnitude": "grande"
+    },
+    {
+      "metric": "validator_structural",
+      "label": "validador estrutural (L1+L2)",
+      "better_is": "higher",
+      "median_a": 12.0,
+      "median_b": 15.0,
+      "w_statistic": 7.5,
+      "p_value": 0.0010273640652402455,
+      "p_value_unpaired": 0.0001010086546239727,
+      "a12_a_vs_b": 0.1425,
+      "better": "b",
+      "degenerate": false,
+      "p_holm": 0.004109456260960982,
+      "significant": true,
+      "effect_magnitude": "grande"
+    },
+    {
+      "metric": "validator_behavioral",
+      "label": "validador comportamental (L3)",
+      "better_is": "higher",
+      "median_a": 2.0,
+      "median_b": 4.0,
+      "w_statistic": 7.0,
+      "p_value": 0.0013873560087360411,
+      "p_value_unpaired": 0.0017264030788848319,
+      "a12_a_vs_b": 0.2175,
+      "better": "b",
+      "degenerate": false,
+      "p_holm": 0.004162068026208124,
+      "significant": true,
+      "effect_magnitude": "grande"
+    },
+    {
+      "metric": "rank_agreement",
+      "label": "concordância de ranking (τ)",
+      "better_is": "higher",
+      "median_a": 0.3129220806037894,
+      "median_b": 0.5214970394174356,
+      "w_statistic": 14.0,
+      "p_value": 0.000209808349609375,
+      "p_value_unpaired": 0.00037380138474638606,
+      "a12_a_vs_b": 0.17,
+      "better": "b",
+      "degenerate": false,
+      "p_holm": 0.001049041748046875,
+      "significant": true,
+      "effect_magnitude": "grande"
+    }
+  ],
+  "dominance_decomposition": {
+    "global_term": {
+      "median_a": 0.03252501060298614,
+      "median_b": 0.028662123366166418,
+      "weight": 1.0
+    },
+    "cap_term": {
+      "median_a": 0.0,
+      "median_b": 0.0,
+      "weight": 0.5
+    },
+    "decis_term": {
+      "median_a": 0.0,
+      "median_b": 0.0,
+      "weight": 0.5
+    }
+  }
+}
