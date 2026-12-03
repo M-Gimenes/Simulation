@@ -145,10 +145,10 @@ com o piso na média dos 35 nulos e o teto no elenco canônico, nas métricas de
 \subsection{Braços}
 \label{sub: bracos}
 
-A \textbf{bateria experimental}, conjunto de execuções de que provêm os resultados do \autoref{chap: resultados}, compara os cinco braços da \autoref{tab: bracos}: os dois algoritmos confrontados pela pergunta de pesquisa; dois \textbf{controles}, que repetem o AG escalar com um único fator de desenho alterado, mantidos a amostra e o orçamento; e o híbrido, reportado como contribuição de método.
+A \textbf{bateria experimental}, conjunto de execuções de que provêm os resultados do \autoref{chap: resultados}, compara os sete braços da \autoref{tab: bracos}: os dois algoritmos confrontados pela pergunta de pesquisa; dois \textbf{controles}, que repetem o AG escalar com um único fator de desenho alterado, mantidas a amostra e as gerações; o híbrido, reportado como contribuição de método; e dois \textbf{braços de mesmo custo}, que refazem com o mesmo número de avaliações as comparações em que o braço mais caro leva vantagem (\autoref{sub: custo}).
 
 \begin{table}[htb]
-    \caption[Braços da bateria experimental]{Braços da bateria experimental. Todos usam 20 execuções independentes (sementes 42 a 61), população de 300 e 150 gerações.}
+    \caption[Braços da bateria experimental]{Braços da bateria experimental. Todos usam 20 execuções independentes (sementes 42 a 61) e população de 300; as gerações são 150, salvo nos braços de mesmo custo.}
     \label{tab: bracos}
     \centering
     \small
@@ -161,12 +161,40 @@ A \textbf{bateria experimental}, conjunto de execuções de que provêm os resul
         Controle $\lambda_{\mathrm{drift}} = 0$ & AG escalar sem o termo de identidade: o contrafactual da pergunta, equilibrar sem pagar pela identidade \\
         Controle sem semente & AG escalar com população inicial inteiramente aleatória, como a do NSGA-II: separa algoritmo de inicialização \\
         Híbrido & 75 gerações de NSGA-II seguidas de 75 de AG escalar, entregando a fronteira inteira (\autoref{sec: hibrido}) \\
+        AG escalar de mesmo custo & AG escalar com \custoGerAGmc{} gerações, que faz as \custoAvalHib{} avaliações de elenco do híbrido: verifica a vantagem de identidade do híbrido sobre o AG escalar \\
+        NSGA-II de mesmo custo & NSGA-II com \custoGerNSGAmc{} gerações, que faz as \custoAvalAG{} avaliações de elenco do AG escalar: verifica a vantagem de identidade do NSGA-II sobre o AG escalar \\
         \bottomrule
     \end{tabularx}
     \source
 \end{table}
 
-O controle $\lambda_{\mathrm{drift}} = 0$ é o experimento que responde à QP2, porque, enquanto os modelos nulos indicam o que é acaso numa métrica, o controle mostra o que a mesma busca produz \textit{sem} o termo de identidade, com a mesma amostra e o mesmo orçamento; a diferença entre ele e o AG escalar isola, portanto, o efeito desse termo.
+O controle $\lambda_{\mathrm{drift}} = 0$ é o experimento que responde à QP2, porque, enquanto os modelos nulos indicam o que é acaso numa métrica, o controle mostra o que a mesma busca produz \textit{sem} o termo de identidade, com a mesma amostra e as mesmas gerações; a diferença entre ele e o AG escalar isola, portanto, o efeito desse termo.
+
+\subsection{Custo computacional}
+\label{sub: custo}
+
+Igualar a população e o número de gerações não iguala o custo. Com a rotação do \textit{stream}, o AG escalar reavalia a população inteira a cada geração, e o NSGA-II reavalia pais e filhos juntos (\autoref{sec: nsga2_metodo}): com as mesmas 150 gerações, ele faz o dobro das avaliações de elenco do AG escalar, e o híbrido, que dá metade delas a cada fase, uma vez e meia. A \autoref{tab: custo} contabiliza o custo de cada braço por execução, em avaliações de elenco e em lutas simuladas, com 10 pares e 150 lutas por par em cada avaliação. As fases escalares têm ainda dois custos próprios, incluídos no total: a reavaliação do melhor elenco a cada geração, que alimenta o teste de convergência, e as confirmações desse teste, de 200 lutas por par cada (\autoref{sec: ag_escalar}); juntos, não passam de \custoExtraPct{}\% do custo de uma execução. A contabilidade é derivada da estrutura dos laços e conferida contra eles por um teste automatizado, que conta os elencos que de fato passam pela simulação.
+
+\begin{table}[htb]
+    \caption[Custo de busca por braço]{Custo de busca de uma execução de cada braço. As avaliações são as da população; as lutas incluem também as reavaliações do melhor elenco e as confirmações de convergência, cuja média por execução aparece na quarta coluna. Os controles $\lambda_{\mathrm{drift}} = 0$ e sem semente custam o mesmo que o AG escalar, salvo pelas confirmações (\custoConfLzero{} e \custoConfSemSemente{} por execução).}
+    \label{tab: custo}
+    \centering
+    \small
+    \begin{tabular}{l r r r r r}
+        \toprule
+        \textbf{Braço} & \textbf{Gerações} & \textbf{Avaliações} & \textbf{Confirmações} & \textbf{Lutas (milhões)} & \textbf{Relação ao AG} \\
+        \midrule
+        AG escalar & 150 & \custoAvalAG{} & \custoConfAG{} & \custoLutasAG{} & 1,00 \\
+        NSGA-II & 150 & \custoAvalNSGA{} & -- & \custoLutasNSGA{} & \custoRelNSGA{} \\
+        Híbrido & 75 + 75 & \custoAvalHib{} & \custoConfHib{} & \custoLutasHib{} & \custoRelHib{} \\
+        AG escalar de mesmo custo & \custoGerAGmc{} & \custoAvalHib{} & \custoConfAGmc{} & \custoLutasAGmc{} & \custoRelAGmc{} \\
+        NSGA-II de mesmo custo & \custoGerNSGAmc{} & \custoAvalAG{} & -- & \custoLutasNSGAmc{} & \custoRelNSGAmc{} \\
+        \bottomrule
+    \end{tabular}
+    \source
+\end{table}
+
+Uma vantagem medida com as mesmas gerações pode, portanto, estar medindo custo. Quando vence o braço mais barato, como o AG escalar contra o NSGA-II em equilíbrio, a diferença de custo só reforça o resultado; quando vence o mais caro, como nas vantagens de identidade do NSGA-II e do híbrido sobre o AG escalar, a comparação é refeita por um braço de mesmo custo (\autoref{tab: bracos}). O AG escalar com \custoGerAGmc{} gerações faz exatamente as avaliações de elenco do híbrido, e o NSGA-II com \custoGerNSGAmc{}, exatamente as do AG escalar. As lutas não coincidem por completo, porque as reavaliações do melhor elenco e as confirmações variam entre os braços, mas diferem em menos de \custoDifLutasPct{}\%, sempre em desfavor do algoritmo cuja vantagem se põe à prova: o AG escalar de mesmo custo simula um pouco mais de lutas que o híbrido, e o NSGA-II de mesmo custo, um pouco menos que o AG escalar. Com a mesma semente, cada um repete as gerações iniciais do braço correspondente da bateria e muda apenas o ponto de parada. O teste é o das demais comparações (\autoref{sec: estatistica}), com os braços pareados pelas avaliações em vez das gerações.
 
 \subsection{Amostra e pareamento}
 \label{sub: amostra}
@@ -190,7 +218,7 @@ Cada uso de números aleatórios no protocolo tem sua própria família de semen
 \section{Análise estatística}
 \label{sec: estatistica}
 
-Cada comparação opõe o AG escalar a um dos outros quatro braços e combina três elementos (\autoref{sec: avaliacao_estocasticos}): um teste de hipótese não paramétrico e uma correção para comparações múltiplas, como recomendam \citeonline{derrac2011practical}, e um tamanho de efeito, como recomendam \citeonline{arcuri2011practical}. O NSGA-II entra nessas comparações por um de seus representantes, o \textit{scalar\_optimum} na comparação principal e o \textit{best\_dominance} na secundária (\autoref{sec: nsga2_metodo}).
+Cada comparação opõe o AG escalar a outro braço, com as mesmas gerações ou, nos braços de mesmo custo, com o mesmo número de avaliações (\autoref{sub: custo}), e combina três elementos (\autoref{sec: avaliacao_estocasticos}): um teste de hipótese não paramétrico e uma correção para comparações múltiplas, como recomendam \citeonline{derrac2011practical}, e um tamanho de efeito, como recomendam \citeonline{arcuri2011practical}. O NSGA-II entra nessas comparações por um de seus representantes, o \textit{scalar\_optimum} na comparação principal e o \textit{best\_dominance} na secundária (\autoref{sec: nsga2_metodo}).
 
 \textbf{Teste.} O teste principal é o de postos sinalizados de Wilcoxon \cite{wilcoxon1945individual}, pareado e bicaudal, aplicado às 20 diferenças entre execuções de mesma semente, descartadas as diferenças nulas, que não informam direção. O teste U de Mann-Whitney \cite{mann1947test}, não pareado, que serviu de teste principal numa primeira execução completa do protocolo, antes de se reconhecer que o desenho é pareado (\autoref{sub: amostra}), continua reportado ao lado, sem correção, para que se possa verificar que nenhuma conclusão depende da troca, uma vez que ignorar o pareamento seria conservador, mas não inválido.
 
@@ -277,7 +305,7 @@ A varredura da razão $\lambda_{\mathrm{drift}}/\lambda_{\mathrm{dom}}$ fornece 
 
 Duas ressalvas limitam o uso dessas varreduras. Com 5 sementes, diferenças pequenas não se separam do ruído, e a tabela serve para ordenar configurações, não para declarar vencedores; além disso, resultados obtidos em orçamento reduzido não se transferem necessariamente para o da bateria. A ordem entre o AG escalar e o NSGA-II, por exemplo, inverte-se com população de 120, razão pela qual nenhuma comparação entre algoritmos é feita em orçamento reduzido.
 
-A configuração do híbrido foi escolhida por uma varredura à parte, no mesmo orçamento reduzido, que combinou três frações do orçamento dedicadas à fase de Pareto (0,25; 0,5 e 0,75) com duas formas de entrega à fase escalar (a fronteira inteira ou apenas seu \textit{scalar\_optimum}), num total de seis configurações. O critério, escrito antes da varredura (\autoref{sec: hibrido}), eliminava as configurações consistentemente piores que o AG escalar em equilíbrio e, entre as restantes, preferia a que melhor preservasse a identidade. Como nenhuma das seis sobreviveu à eliminação, a configuração levada à bateria foi a mais simples, metade do orçamento para cada fase com a entrega da fronteira inteira, que nesse orçamento preservou menos identidade que o próprio AG escalar (desvio mediano de \hibReduzidoDrift{} contra \agReduzidoDrift{}), razão pela qual seu efeito só pôde ser avaliado na bateria.
+A configuração do híbrido foi escolhida por uma varredura à parte, no mesmo orçamento reduzido, que combinou três frações das gerações dedicadas à fase de Pareto (0,25; 0,5 e 0,75) com duas formas de entrega à fase escalar (a fronteira inteira ou apenas seu \textit{scalar\_optimum}), num total de seis configurações. O critério, escrito antes da varredura (\autoref{sec: hibrido}), eliminava as configurações consistentemente piores que o AG escalar em equilíbrio e, entre as restantes, preferia a que melhor preservasse a identidade. Como nenhuma das seis sobreviveu à eliminação, a configuração levada à bateria foi a mais simples, metade das gerações para cada fase com a entrega da fronteira inteira, que nesse orçamento preservou menos identidade que o próprio AG escalar (desvio mediano de \hibReduzidoDrift{} contra \agReduzidoDrift{}), razão pela qual seu efeito só pôde ser avaliado na bateria.
 
 \section{Reprodutibilidade e rastreabilidade}
 \label{sec: reprodutibilidade}

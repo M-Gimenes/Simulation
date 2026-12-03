@@ -16,7 +16,7 @@ O elenco canônico é tão desequilibrado quanto o projeto pretendia (\autoref{f
     \source
 \end{figure}
 
-A \autoref{tab: referencias} reúne as métricas do canônico e dos modelos nulos, das quais três leituras orientam o restante do capítulo. Em primeiro lugar, o acaso já produz identidade aparente: um elenco sorteado satisfaz em média 5,4 das 18 asserções estruturais e 1,0 das 5 comportamentais, e o melhor dos 30 chega a 9 e a 3. Em segundo lugar, o piso da concordância $\tau$ é zero, mas com dispersão larga, e o melhor nulo atinge \nuloTauMelhor{}. Em terceiro, nem a simetria perfeita tem $\Pdom$ nulo: os espelhos atingem $\Pdom$ médio de \nuloDomEspelho{}, mas essa média mistura dois fenômenos, já que o espelho do \textit{Zoner} vale \nuloDomEspelhoZoner{}, dos quais \nuloDomEspelhoZonerDecis{} provêm do piso de decisividade, porque suas lutas são apertadas demais, e não desequilibradas; os outros quatro espelhos variam de \nuloDomEspelhosOutros{}. O termo global médio dos espelhos, \nuloGlobEspelho{}, é o que o ruído de medição produz num elenco perfeitamente simétrico, e é em relação a ele, e não a zero, que se deve ler o equilíbrio global de um elenco evoluído.
+A \autoref{tab: referencias} reúne as métricas do canônico e dos modelos nulos, das quais três leituras orientam o restante do capítulo. Em primeiro lugar, o acaso já produz identidade aparente: um elenco sorteado satisfaz em média 5,4 das 18 asserções estruturais e 1,0 das 5 comportamentais, e o melhor dos 30 chega a 9 e a 3. Em segundo lugar, o piso da concordância $\tau$ é zero, mas com dispersão larga, e o melhor nulo atinge \nuloTauMelhor{}. Em terceiro, nem um elenco de cópias idênticas tem $\Pdom$ nulo: os espelhos atingem $\Pdom$ médio de \nuloDomEspelho{}, mas essa média mistura dois fenômenos, já que o espelho do \textit{Zoner} vale \nuloDomEspelhoZoner{}, dos quais \nuloDomEspelhoZonerDecis{} provêm do piso de decisividade, porque suas lutas são apertadas demais, e não desequilibradas; os outros quatro espelhos variam de \nuloDomEspelhosOutros{}. O termo global médio dos espelhos, \nuloGlobEspelho{}, é o que o ruído de medição produz num elenco perfeitamente simétrico, e é em relação a ele, e não a zero, que se deve ler o equilíbrio global de um elenco evoluído.
 
 \begin{table}[htb]
     \caption[Métricas do elenco canônico e dos modelos nulos]{Métricas do elenco canônico e dos modelos nulos (1000 lutas por par para $\Pdom$; 200 para as métricas comportamentais). Cam. 1-2 e Cam. 3 são as asserções satisfeitas nas camadas do validador. Na última linha, o melhor dos 30 elencos aleatórios em cada coluna, que não é necessariamente o mesmo elenco.}
@@ -85,7 +85,7 @@ Nenhum personagem, em nenhuma execução de nenhum braço, terminou com taxa de 
     \source
 \end{table}
 
-O $\Pdom$ mediano do AG escalar, \domAG{}, é da mesma ordem que o dos espelhos (\nuloDomEspelho{}), o que lhe confere posição próxima de 100\% na \autoref{eq: posicao}. Essa posição, contudo, é dominada pela distância até o piso (\nuloDomPiso{}) e não distingue o elenco evoluído da simetria. O termo global, que não carrega o piso de decisividade do espelho do \textit{Zoner}, separa os dois: \globAG{} no AG escalar contra \nuloGlobEspelho{} nos espelhos. Em taxa de vitória, os personagens evoluídos afastam-se de 50\% em \desvGlobAGpp{} ponto percentual, na raiz da média dos quadrados, contra \desvGlobEspelhopp{} de puro ruído nos espelhos. O AG escalar chega, assim, perto da simetria perfeita, sem alcançá-la. Na média das execuções, todos os pares ficam entre 46\% e 54\% (\autoref{fig: confrontos}b); em execuções individuais, apenas dois pares ultrapassaram a tolerância de \textit{hard counter}, cada um em duas das 20 execuções: \textit{Zoner} contra \textit{Turtle} e \textit{Rushdown} contra \textit{Combo Master}.
+O $\Pdom$ mediano do AG escalar, \domAG{}, é da mesma ordem que o dos espelhos (\nuloDomEspelho{}), o que lhe confere posição próxima de 100\% na \autoref{eq: posicao}. Essa posição, contudo, é dominada pela distância até o piso (\nuloDomPiso{}) e não distingue o elenco evoluído da simetria. O termo global, que não carrega o piso de decisividade do espelho do \textit{Zoner}, separa os dois: \globAG{} no AG escalar contra \nuloGlobEspelho{} nos espelhos. Em taxa de vitória, os personagens evoluídos afastam-se de 50\% em \desvGlobAGpp{} ponto percentual, na raiz da média dos quadrados, contra \desvGlobEspelhopp{} de puro ruído nos espelhos. O AG escalar fica, assim, perto do nível dos espelhos, sem alcançá-lo. Na média das execuções, todos os pares ficam entre 46\% e 54\% (\autoref{fig: confrontos}b); em execuções individuais, apenas dois pares ultrapassaram a tolerância de \textit{hard counter}, cada um em duas das 20 execuções: \textit{Zoner} contra \textit{Turtle} e \textit{Rushdown} contra \textit{Combo Master}.
 
 O desequilíbrio residual do NSGA-II é de outra natureza, pois seu termo global é próximo do obtido pelo AG escalar (0,0385 contra 0,0318), ao passo que o termo de \textit{hard counters} é mais de vinte vezes maior (0,0736 contra 0,0032). O NSGA-II equilibra os personagens globalmente, mas deixa pares ultrapassarem a tolerância, em média \hcNSGAmedia{} por elenco, e nenhuma de suas 20 execuções termina com o elenco equilibrado.
 
@@ -143,7 +143,7 @@ Essa diferença de janela permite separar duas explicações para a posição do
 \subsection{Identidade do AG escalar}
 \label{sub: res_identidade_ag}
 
-A \autoref{fig: metricas} mostra a distribuição das seis métricas da família de testes, as duas de equilíbrio e as quatro de identidade, nas 20 execuções de cada braço. Considerado isoladamente, o AG escalar preserva a identidade estrutural com folga em relação ao acaso: desvio mediano de \driftAG{}, contra 0,415 dos elencos sorteados, e \LumdoisAG{} das 18 asserções das Camadas 1 e 2, contra 5,4 em média e 9 no melhor nulo. Essa medida, porém, é parcialmente endógena (\autoref{sec: reguas}), e superar os nulos nela é o esperado de qualquer busca com o termo de desvio.
+A \autoref{fig: metricas} mostra a distribuição das seis métricas da família de testes, as duas de equilíbrio e as quatro de identidade, nas 20 execuções de cada braço. Considerado isoladamente, o AG escalar preserva a identidade estrutural com folga em relação ao acaso: desvio mediano de \driftAG{}, contra \nuloDriftAleatorio{} dos elencos sorteados, e \LumdoisAG{} das 18 asserções das Camadas 1 e 2, contra 5,4 em média e 9 no melhor nulo. Essa medida, porém, é parcialmente endógena (\autoref{sec: reguas}), e superar os nulos nela é o esperado de qualquer busca com o termo de desvio.
 
 \begin{figure}[htbp]
     \caption[As seis métricas da família de testes por braço]{As seis métricas da família de testes nas 20 execuções de cada braço. Pontos: execuções; barra preta: mediana. Linha tracejada: média dos espelhos em (a) e dos elencos aleatórios de (c) a (f). O NSGA-II aparece pelo representante \textit{scalar\_optimum}.}
@@ -158,7 +158,7 @@ A identidade funcional é mais modesta, com mediana de \LtresAG{} das 5 asserç�
 \subsection{O contrafactual: equilibrar sem o termo de identidade}
 \label{sub: res_controle}
 
-Sem o termo de identidade, o mesmo algoritmo, com a mesma amostra e o mesmo orçamento, perde identidade nas quatro métricas, todas com efeito grande e $p_{\mathrm{Holm}} \le \pHolmLzeroIdentMax{}$ (\autoref{tab: controles}); a concordância, por exemplo, cai de \tauAG{} para \tauLzero{}, com média de \tauLzeroMedia{} nas 20 execuções.
+Sem o termo de identidade, o mesmo algoritmo, com a mesma amostra e as mesmas gerações, perde identidade nas quatro métricas, todas com efeito grande e $p_{\mathrm{Holm}} \le \pHolmLzeroIdentMax{}$ (\autoref{tab: controles}); a concordância, por exemplo, cai de \tauAG{} para \tauLzero{}, com média de \tauLzeroMedia{} nas 20 execuções.
 
 \begin{table}[htb]
     \caption[AG escalar contra os dois controles]{AG escalar contra os dois controles: medianas, $p$ corrigido por Holm (Wilcoxon pareado) e $\hat{A}_{12}$ (probabilidade de o AG escalar dar valor maior).}
@@ -183,7 +183,7 @@ Sem o termo de identidade, o mesmo algoritmo, com a mesma amostra e o mesmo orç
     \source
 \end{table}
 
-A perda no controle é completa e chega ao nível do acaso: seu desvio (\driftLzero{}) é o de um elenco sorteado (0,415), suas asserções estruturais (6) e comportamentais (1) estão na média dos sorteados, e sua concordância média é a do acaso. Na \autoref{fig: metricas}, a nuvem do controle coincide com a linha dos elencos aleatórios nas quatro métricas de identidade, o que significa que, sem o termo, o equilíbrio é alcançado com elencos que não guardam relação com os arquétipos.
+A perda no controle é completa e chega ao nível do acaso: seu desvio (\driftLzero{}) é o de um elenco sorteado (\nuloDriftAleatorio{}), suas asserções estruturais (6) e comportamentais (1) estão na média dos sorteados, e sua concordância média é a do acaso. Na \autoref{fig: metricas}, a nuvem do controle coincide com a linha dos elencos aleatórios nas quatro métricas de identidade, o que significa que, sem o termo, o equilíbrio é alcançado com elencos que não guardam relação com os arquétipos.
 
 Quanto ao equilíbrio, os dois braços não se separam: o $\Pdom$ mediano do controle é maior (\domLzero{} contra \domAG{}), com efeito médio ($\hat{A}_{12} = \aLzeroDom{}$) e $p$ bruto de \pBrutoLzeroDom{}, mas a diferença não sobrevive à correção para comparações múltiplas ($p_{\mathrm{Holm}} = \pHolmLzeroDom{}$). O número de \textit{hard counters} também não distingue os braços, e a contagem descritiva de elencos equilibrados aponta, aliás, no sentido oposto ao de $\Pdom$, com \equilLzero{} das 20 execuções do controle contra \equilAG{} do AG escalar. O resultado sustenta, portanto, que a identidade não custou equilíbrio mensurável, mas não que o melhore.
 
@@ -305,7 +305,7 @@ Entre os cinco representantes de cada fronteira (\autoref{tab: representantes}),
 \subsection{AG escalar e NSGA-II}
 \label{sub: res_ag_nsga}
 
-Na comparação estatística da \autoref{tab: comparacoes}, as seis métricas da família são significativas contra o \textit{scalar\_optimum}, todas com efeito grande ($p_{\mathrm{Holm}} \le \pHolmNSGAmax{}$), e a divisão entre os algoritmos é nítida. O AG escalar vence nas duas métricas de equilíbrio, com $\Pdom$ de \domAG{} contra \domNSGA{} e nenhum \textit{hard counter} na mediana, contra 3; o NSGA-II vence nas quatro de identidade, com separação completa no desvio ($\hat{A}_{12} = 1{,}00$) e concordância de \tauNSGA{} contra \tauAG{}. Contra o extremo \textit{best\_dominance}, as seis diferenças mantêm direção e significância, com efeitos um pouco menores em equilíbrio.
+Na comparação estatística da \autoref{tab: comparacoes}, as seis métricas da família são significativas contra o \textit{scalar\_optimum}, todas com efeito grande ($p_{\mathrm{Holm}} \le \pHolmNSGAmax{}$), e a divisão entre os algoritmos é nítida. O AG escalar vence nas duas métricas de equilíbrio, com $\Pdom$ de \domAG{} contra \domNSGA{} e nenhum \textit{hard counter} na mediana, contra 3; o NSGA-II vence nas quatro de identidade, com separação completa no desvio ($\hat{A}_{12} = 1{,}00$) e concordância de \tauNSGA{} contra \tauAG{}. Contra o extremo \textit{best\_dominance}, as seis diferenças mantêm direção e significância, com efeitos um pouco menores em equilíbrio. Como o NSGA-II faz o dobro das avaliações do AG escalar (\autoref{tab: custo}), a vantagem do AG escalar em equilíbrio foi obtida com metade delas, e a do NSGA-II em identidade é verificada com o mesmo custo na \autoref{sub: res_mesmo_custo}.
 
 \begin{table}[htb]
     \caption[AG escalar contra o NSGA-II e o híbrido]{AG escalar contra o NSGA-II e o híbrido: medianas, $p$ corrigido por Holm (Wilcoxon pareado) e $\hat{A}_{12}$ (probabilidade de o AG escalar dar valor maior). Todos os efeitos com $p_{\mathrm{Holm}} < 0{,}05$ são grandes.}
@@ -343,13 +343,46 @@ Ser não dominado, contudo, não significa ser ótimo na própria função. Na s
 \subsection{O híbrido}
 \label{sub: res_hibrido}
 
-Contra o AG escalar (última coluna da \autoref{tab: comparacoes}), o híbrido não altera as duas métricas de equilíbrio ($\hat{A}_{12}$ de 0,51 e 0,49, $p_{\mathrm{Holm}} = 1{,}00$) e termina com \equilHib{} elencos equilibrados em 20, como o AG escalar. As quatro métricas de identidade melhoram, todas com efeito grande e $p_{\mathrm{Holm}} \le \pHolmHibIdentMax{}$, e a concordância quase dobra, de \tauAG{} para \tauHib{}.
+Contra o AG escalar (última coluna da \autoref{tab: comparacoes}), o híbrido não altera as duas métricas de equilíbrio ($\hat{A}_{12}$ de 0,51 e 0,49, $p_{\mathrm{Holm}} = 1{,}00$) e termina com \equilHib{} elencos equilibrados em 20, como o AG escalar. As quatro métricas de identidade melhoram, todas com efeito grande e $p_{\mathrm{Holm}} \le \pHolmHibIdentMax{}$, e a concordância quase dobra, de \tauAG{} para \tauHib{}. O híbrido faz, porém, uma vez e meia as avaliações do AG escalar, e por isso essa comparação é refeita com o mesmo custo na \autoref{sub: res_mesmo_custo}.
 
 Descritivamente, o híbrido reúne o lado favorável de cada algoritmo: identidade próxima da do NSGA-II (desvio de \driftHib{} contra \driftNSGA{}, concordância de \tauHib{} contra \tauNSGA{} e a mesma Camada 3) e o equilíbrio do AG escalar (0,25 \textit{hard counters} por elenco contra \hcNSGAmedia{}, e \equilHib{} elencos equilibrados contra \equilNSGA{}). Na \autoref{fig: fronteira}, seus pontos situam-se, como os do AG escalar, além da ponta de equilíbrio das fronteiras em \hibAlemPonta{} das 20 sementes, mas com desvio menor. Em nenhuma semente o híbrido é dominado pela fronteira do NSGA-II, e em \hibDominaFronteira{} das 20 ele domina algum ponto dela.
 
 Ao contrário do AG escalar, o híbrido termina perto do ótimo da própria função. A fronteira tem um ponto de soma $\Pdom + \Pdrift$ menor que a dele em apenas \hibFronteiraMelhor{} das 20 sementes, contra 20 de 20 no caso do AG escalar, e a mediana de sua soma no laço, \somaHib{}, fica abaixo da do melhor ponto da fronteira, \somaFronteira{}. Com os elencos reavaliados, a soma do híbrido é menor que a do \textit{scalar\_optimum} em \somaReavHibMelhorSO{} das 20 sementes. Essa comparação com o NSGA-II é descritiva, pois a família de testes opõe o AG escalar a cada braço, sem comparar os demais braços entre si.
 
 O preço do híbrido é a velocidade. Embora convirja, como o AG escalar, em todas as 20 execuções, ele o faz, em média, na geração \convGerMediaHib{} $\pm$ \convGerDpHib{}, contra \convGerMediaAG{} $\pm$ \convGerDpAG{} do AG escalar, porque suas primeiras 75 gerações são de Pareto e não perseguem o predicado de equilíbrio; contada a partir do início da fase escalar, a convergência leva cerca de \convGerFaseEscalarHib{} gerações, ritmo comparável ao do AG escalar. Na \autoref{fig: convergencia}, a fase escalar do híbrido parte de um $\Pdom$ mais alto que o do AG escalar na mesma geração, aproxima-se dele nas gerações seguintes e mantém o desvio no nível do NSGA-II até o fim.
+
+\subsection{Comparações com o mesmo custo}
+\label{sub: res_mesmo_custo}
+
+As vantagens de identidade do NSGA-II e do híbrido sobre o AG escalar foram medidas com as mesmas gerações, nas quais ambos fazem mais avaliações que ele (\autoref{tab: custo}). Refeitas com o mesmo número de avaliações pelos braços de mesmo custo (\autoref{tab: mesmo_custo}), as duas vantagens se mantêm.
+
+\begin{table}[htb]
+    \caption[Comparações com o mesmo custo]{Comparações com o mesmo número de avaliações de elenco: medianas, $p$ corrigido por Holm (Wilcoxon pareado) e $\hat{A}_{12}$ (probabilidade de o AG escalar dar valor maior). Entre parênteses, o número de gerações de cada braço; à esquerda, \custoAvalAG{} avaliações por execução, e à direita, \custoAvalHib{}.}
+    \label{tab: mesmo_custo}
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    % Fonte: results/controls/comparison_ga_vs_nsga2_gen75.json e results/controls/comparison_ga_gen226_vs_hybrid_split0.5_front.json
+    \begin{tabular}{l cccc cccc}
+        \toprule
+        & \multicolumn{4}{c}{\textbf{AG (150) e NSGA-II (\custoGerNSGAmc{})}} & \multicolumn{4}{c}{\textbf{AG (\custoGerAGmc{}) e híbrido (150)}} \\
+        \cmidrule(lr){2-5} \cmidrule(lr){6-9}
+        \textbf{Métrica} & \textbf{AG} & \textbf{NSGA-II} & $p_{\mathrm{Holm}}$ & $\hat{A}_{12}$ & \textbf{AG} & \textbf{Híbrido} & $p_{\mathrm{Holm}}$ & $\hat{A}_{12}$ \\
+        \midrule
+        $\Pdom$                & 0,0355 & 0,0729 & $1{,}1\cdot10^{-5}$ & 0,08 & 0,0325 & 0,0287 & 0,81                & 0,53 \\
+        \textit{Hard counters} & 0      & 2      & 0,0023              & 0,11 & 0      & 0      & 0,63                & 0,45 \\
+        $\Pdrift$              & 0,2473 & 0,1742 & $1{,}1\cdot10^{-5}$ & 0,95 & 0,2362 & 0,1663 & $1{,}1\cdot10^{-5}$ & 0,96 \\
+        Camadas 1-2            & 11     & 14     & 0,0052              & 0,19 & 12     & 15     & 0,0041              & 0,14 \\
+        Camada 3               & 3      & 3,5    & 0,021               & 0,29 & 2      & 4      & 0,0042              & 0,22 \\
+        $\tau$                 & 0,28   & 0,53   & 0,0025              & 0,15 & 0,31   & 0,52   & 0,0010              & 0,17 \\
+        \bottomrule
+    \end{tabular}
+    \source
+\end{table}
+
+Com \custoGerNSGAmc{} gerações, o NSGA-II faz as mesmas \custoAvalAG{} avaliações de elenco que o AG escalar e conserva a divisão da \autoref{sub: res_ag_nsga}. As seis diferenças continuam significativas ($p_{\mathrm{Holm}} \le \pHolmNSGAmcMax{}$): o AG escalar vence nas duas métricas de equilíbrio, e o NSGA-II nas quatro de identidade, com concordância de \tauNSGAmc{} contra \tauAG{}. Só o efeito na Camada 3 diminui, de grande para médio ($\hat{A}_{12} = \aNSGAmcLtres{}$). A metade das gerações custou ao NSGA-II pouco de sua identidade, com desvio de \driftNSGAmc{} contra \driftNSGA{} com 150 gerações, e seus elencos continuam desequilibrados, com \hcNSGAmcMedia{} \textit{hard counters} por execução.
+
+Com \custoGerAGmc{} gerações, o AG escalar faz as \custoAvalHib{} avaliações do híbrido. Como essas execuções repetem as 150 gerações do AG escalar da bateria antes de prosseguir, a comparação mostra também o que as 76 gerações adicionais lhe acrescentam: quase nada em identidade, já que o desvio passa de \driftAG{} para \driftAGmc{} e a concordância, de \tauAG{} para \tauAGmc{}, e pouco em equilíbrio, com \equilAGmc{} elencos equilibrados ao fim, contra \equilAG{}. A vantagem do híbrido permanece com o mesmo tamanho: as duas métricas de equilíbrio não se separam ($p_{\mathrm{Holm}} \ge \pHolmHibMcEquilMin{}$), e as quatro de identidade favorecem o híbrido, todas com efeito grande e $p_{\mathrm{Holm}} \le \pHolmHibMcIdentMax{}$. O que distingue os dois braços é, portanto, o modo de empregar as avaliações, e não a quantidade delas.
 
 \section{Estrutura de vantagens}
 \label{sec: res_ciclo}

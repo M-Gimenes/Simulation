@@ -10,19 +10,40 @@
 % Decimais com vírgula, prontos para o texto corrido.
 % ============================================================================
 
-% --- Custo computacional (derivado de config.py) -------------------------------
-\newcommand{\lutasExecAG}{68~milhões}      % (300 + 150×300) avaliações × 10 pares × 150 lutas
-\newcommand{\lutasExecNSGA}{135~milhões}   % (300 + 150×600) avaliações × 10 pares × 150 lutas
+% --- Custo de busca por execução (results/cost/search_cost.json). Avaliações de elenco da
+%     população; lutas = avaliações × 10 pares × 150 lutas, mais as reavaliações do melhor
+%     elenco (no máximo, G + 2 por fase escalar) e as confirmações de convergência (média das
+%     20 execuções, 10 pares × 200 lutas cada)
+\newcommand{\lutasExecAG}{68~milhões}
+\newcommand{\custoAvalAG}{45\,300}
+\newcommand{\custoAvalNSGA}{90\,300}
+\newcommand{\custoAvalHib}{68\,100}
+\newcommand{\custoGerAGmc}{226}            % gerações do AG escalar com as avaliações do híbrido
+\newcommand{\custoGerNSGAmc}{75}           % gerações do NSGA-II com as avaliações do AG escalar
+\newcommand{\custoConfAG}{3{,}50}          % confirmações de convergência por execução
+\newcommand{\custoConfHib}{5{,}15}
+\newcommand{\custoConfAGmc}{3{,}50}
+\newcommand{\custoConfLzero}{3{,}05}
+\newcommand{\custoConfSemSemente}{2{,}70}
+\newcommand{\custoLutasAG}{68{,}19}        % milhões de lutas por execução
+\newcommand{\custoLutasNSGA}{135{,}45}
+\newcommand{\custoLutasHib}{102{,}28}
+\newcommand{\custoLutasAGmc}{102{,}50}
+\newcommand{\custoLutasNSGAmc}{67{,}95}
+\newcommand{\custoRelNSGA}{1{,}99}         % lutas em relação ao AG escalar
+\newcommand{\custoRelHib}{1{,}50}
+\newcommand{\custoRelAGmc}{1{,}50}
+\newcommand{\custoRelNSGAmc}{1{,}00}
+\newcommand{\custoDifLutasPct}{0{,}4}       % maior diferença de lutas entre braços pareados por avaliações (AG 68,19 x NSGA-II-75 67,95: 0,35%; AG-226 102,50 x híbrido 102,28: 0,22%)
+\newcommand{\custoExtraPct}{0{,}35}        % reavaliações do melhor + confirmações; maior parcela, a do AG escalar (0,34%)
 
 % --- Convergência do AG escalar (results/multi_run/multi_run_ga.json) ----------
-\newcommand{\convTaxaAG}{20/20}
 \newcommand{\convGerMinAG}{13}
 \newcommand{\convGerMaxAG}{56}
 \newcommand{\convGerMediaAG}{31{,}3}
 \newcommand{\convGerDpAG}{13{,}2}
 \newcommand{\gateDisparosAG}{70}
 \newcommand{\gateRecusasAG}{50}
-\newcommand{\equilibradosFimAG}{16/20}
 
 % --- Trajetória do melhor elenco do AG escalar (history em multi_run_ga.json; mediana das 20)
 \newcommand{\trajDomIni}{0{,}68}           % P_dom do melhor elenco na geração 0
@@ -46,10 +67,7 @@
 %     elencos finais reavaliados a 1000 lutas por par sob a semente 9999)
 \newcommand{\domAG}{0{,}0355}
 \newcommand{\domNSGA}{0{,}0759}
-\newcommand{\domNSGAbd}{0{,}0551}
-\newcommand{\domHib}{0{,}0287}
 \newcommand{\domLzero}{0{,}0432}
-\newcommand{\domSemSem}{0{,}0264}
 \newcommand{\driftAG}{0{,}2473}
 \newcommand{\driftNSGA}{0{,}1445}
 \newcommand{\driftHib}{0{,}1663}
@@ -61,23 +79,23 @@
 \newcommand{\tauLzero}{$-0{,}03$}
 \newcommand{\tauLzeroMedia}{$+0{,}007$}
 \newcommand{\LtresAG}{3}
-\newcommand{\LtresNSGA}{4}
 \newcommand{\LtresHib}{4}
-\newcommand{\LtresLzero}{1}
 \newcommand{\LumdoisAG}{11}
-\newcommand{\LumdoisNSGA}{15}
-\newcommand{\LumdoisHib}{15}
-\newcommand{\LumdoisLzero}{6}
 \newcommand{\hcNSGAmedia}{2{,}8}
-\newcommand{\hcAGmedia}{0{,}2}
 \newcommand{\equilAG}{16}          % elencos equilibrados ao fim, de 20
 \newcommand{\equilNSGA}{0}
 \newcommand{\equilHib}{16}
 \newcommand{\equilLzero}{19}
-\newcommand{\equilSemSem}{18}
 \newcommand{\convGerMediaHib}{98{,}3}
 \newcommand{\convGerDpHib}{20{,}2}
 \newcommand{\convGerFaseEscalarHib}{23}   % 98,3 − 75: gerações da fase escalar até convergir
+% Braços de mesmo custo (results/controls/multi_run_ga_gen226.json e multi_run_nsga2_gen75.json)
+\newcommand{\driftAGmc}{0{,}2362}           % AG escalar com 226 gerações
+\newcommand{\tauAGmc}{0{,}31}
+\newcommand{\equilAGmc}{18}
+\newcommand{\driftNSGAmc}{0{,}1742}         % NSGA-II com 75 gerações, scalar_optimum
+\newcommand{\tauNSGAmc}{0{,}53}
+\newcommand{\hcNSGAmcMedia}{2{,}5}
 
 % --- Comparações (results/multi_run/comparison_*.json, results/controls/comparison_*.json)
 \newcommand{\pHolmLzeroDom}{0{,}059}      % AG x lambda = 0, P_dom (p bruto 0,030)
@@ -87,6 +105,12 @@
 \newcommand{\pHolmNSGAmax}{0{,}0027}       % maior p_Holm das 6 métricas, AG x NSGA-II
 \newcommand{\pHolmHibIdentMax}{0{,}0058}
 \newcommand{\pHolmSemSemDrift}{0{,}0073}
+% Mesmo custo (results/controls/comparison_ga_gen226_vs_hybrid_split0.5_front.json e
+% comparison_ga_vs_nsga2_gen75.json)
+\newcommand{\pHolmHibMcIdentMax}{0{,}0042}  % híbrido x AG escalar de 226 gerações, maior p_Holm das 4 de identidade
+\newcommand{\pHolmHibMcEquilMin}{0{,}63}    % idem, menor p_Holm das 2 de equilíbrio
+\newcommand{\pHolmNSGAmcMax}{0{,}021}       % AG escalar x NSGA-II de 75 gerações, maior p_Holm das 6 (Camada 3)
+\newcommand{\aNSGAmcLtres}{0{,}29}          % idem, Â12 da Camada 3 (efeito médio)
 
 % --- Seleção sob ruído: P_dom no laço -> reavaliado (mediana das razões por semente)
 \newcommand{\sobreAG}{1{,}80}
@@ -202,13 +226,8 @@
 
 % --- Modelos nulos (results/baselines/baselines.json; 5 espelhos + 30 aleatórios,
 %     1000 lutas por par, semente 9999)
-\newcommand{\nuloValMedio}{6}               % validador completo, média dos 35 nulos (de 23)
 \newcommand{\nuloValMedioAleat}{6{,}5}      % validador completo, média dos 30 aleatórios (de 23)
-\newcommand{\nuloValMelhor}{10}             % melhor nulo no validador completo
-\newcommand{\nuloLTresMelhor}{3}            % melhor nulo na Camada 3 (de 5)
-\newcommand{\nuloTauMedio}{$-0{,}039$}      % concordância tau, média dos 35 nulos
 \newcommand{\nuloTauMelhor}{0{,}316}        % melhor nulo em tau
-\newcommand{\nuloDriftEspelho}{0{,}377}     % P_drift médio dos 5 espelhos
 \newcommand{\nuloDriftAleatorio}{0{,}415}   % P_drift médio dos 30 aleatórios
 \newcommand{\nuloDomEspelho}{0{,}033}       % P_dom médio dos 5 espelhos (teto de equilíbrio)
 \newcommand{\nuloDomPiso}{1{,}14}           % piso da posição de P_dom: média dos 35 nulos
@@ -221,7 +240,6 @@
 % Afastamento da taxa global em relação a 50%, em pontos percentuais (termo global × 50)
 \newcommand{\desvGlobAGpp}{1{,}6}
 \newcommand{\desvGlobEspelhopp}{0{,}7}
-\newcommand{\nuloDomAleatorio}{1{,}33}      % P_dom médio dos 30 aleatórios
 \newcommand{\canonDom}{1{,}28}              % P_dom do canônico
 
 % --- Poder do teste (simulação registrada em config.py: 4000 réplicas, efeito A12 = 0,80)
