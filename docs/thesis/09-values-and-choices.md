@@ -182,6 +182,12 @@ defensável que um que separa os que foram medidos dos que são escolha.
 - **Orçamento fixo nos dois algoritmos** — **[coerência]**: o NSGA-II não pode parar pelo
   critério do escalar, e parar o escalar cedo confundiria "melhor" com "usou menos
   orçamento". → [04](04-design-decisions.md) "O critério de parada".
+- **Braços igualados por população e gerações, não por custo** — **[medido]**: com as mesmas
+  150 gerações, o NSGA-II simula 1,99× as lutas do AG escalar e o híbrido 1,50×
+  (`search_cost`, conta conferida contra os laços em `test_search_cost`). Toda vantagem do
+  braço mais caro é refeita com as mesmas avaliações da população (`equal_cost`: AG escalar
+  com 226 gerações = híbrido; NSGA-II com 75 = AG escalar). → [04](04-design-decisions.md)
+  "Mesmas gerações não é mesmo custo".
 - **Convergência = `roster_balanced` duas vezes, a segunda num stream inédito** —
   **[medido]**: o gate antigo era inalcançável por construção, e confirmar no stream do
   treino não confirmava nada. → idem.

@@ -222,7 +222,7 @@ um **determinístico** (`drift`); passada a convergência, a seleção responde 
 primeiro e a linhagem fiel morre. No NSGA-II o `drift` é objetivo separado e sem ruído, e
 o extremo de drift baixo fica **imortal no rank 0** pela crowding infinita. A
 multi-objetivização aqui não está removendo ótimo local — está **protegendo a linhagem que
-o ruído mataria**. O híbrido (NSGA-II → AG escalar, orçamento igual) explora as duas
+o ruído mataria**. O híbrido (NSGA-II → AG escalar, repartindo as mesmas gerações) explora as duas
 coisas: a decomposição preserva a diversidade, o escalar refina o equilíbrio.
 
 **Custo/prioridade:** já medido nas sementes 42–46; falta escolher nas 1000–1004 e rodar a

@@ -332,15 +332,16 @@ depois, na bateria de 2026-09-23 («O híbrido responde o achado do AG escalar»
   drift contra a pressão inicial de equilíbrio e contra o ruído depois; o híbrido é
   consistente com isso, mas não separa os dois estágios.
 - **Consequência para a pergunta de pesquisa: o trade-off medido é um teto do custo da
-  identidade, não o custo.** Um híbrido NSGA-II 75 gerações → AG escalar 75 (**orçamento
-  igual**, mesmas 300 × 150 no total) reavaliado a 1000 lutas em 4 sorteios novos:
+  identidade, não o custo.** Um híbrido NSGA-II 75 gerações → AG escalar 75 (**mesmas
+  gerações**, 300 × 150 no total — não as mesmas lutas: o híbrido simula 1,5× as do AG
+  escalar, ver "Com o mesmo custo" abaixo) reavaliado a 1000 lutas em 4 sorteios novos:
 
   | braço | dom | hard counters | drift | L1+L2 | L3 | τ | soma |
   |---|---|---|---|---|---|---|---|
   | AG escalar | 0,0380 | 0,30 | 0,2396 | 12,2 | 2,40 | +0,284 | 0,2776 |
   | NSGA-II `scalar_optimum` | 0,0835 | 3,50 | 0,1487 | 15,4 | 4,00 | +0,593 | 0,2322 |
-  | **híbrido, orçamento igual** | **0,0254** | **0,30** | **0,1664** | **15,2** | **4,40** | **+0,551** | **0,1918** |
-  | híbrido com 2× orçamento | 0,0364 | 0,30 | 0,1492 | 15,0 | 4,00 | +0,606 | 0,1856 |
+  | **híbrido, mesmas gerações** | **0,0254** | **0,30** | **0,1664** | **15,2** | **4,40** | **+0,551** | **0,1918** |
+  | híbrido com o dobro de gerações | 0,0364 | 0,30 | 0,1492 | 15,0 | 4,00 | +0,606 | 0,1856 |
 
   Contra o AG escalar, por semente: melhor em `dominance` **4/5**, em drift **5/5**, em τ
   **5/5**, empate em hard counters e em elencos equilibrados (14/20 contra 16/20 medições,
@@ -370,8 +371,8 @@ bateria de 2026-09-23 mediu a correção com n = 20 e orçamento inteiro.
 | validador L3 | 3 | **4** | **0,0058** | 0,24 (grande) |
 | concordância τ | 0,2811 | **0,5215** | **0,00084** | 0,15 (grande) |
 
-- **O custo da identidade era mesmo um teto, e o teto era alto.** Repartir o mesmo
-  orçamento entre 75 gerações de NSGA-II e 75 do AG escalar recupera a identidade do
+- **O custo da identidade era mesmo um teto, e o teto era alto.** Repartir as mesmas 150
+  gerações entre 75 de NSGA-II e 75 do AG escalar recupera a identidade do
   NSGA-II **sem mover nenhuma das duas métricas de equilíbrio** — Â₁₂ 0,51 e 0,49, e
   16/20 rosters equilibrados nos dois braços. Boa parte do que a tese lia como "o AG troca
   identidade por equilíbrio" era **falha de busca sob avaliação ruidosa**, não trade-off
@@ -383,18 +384,55 @@ bateria de 2026-09-23 mediu a correção com n = 20 e orçamento inteiro.
   para onde o NSGA-II para (a linhagem fiel sobreviveu à fase 1); o sobreajuste ao stream
   cai para **1,67×** contra 1,80× do escalar e 2,33× do controle λ = 0, na ordem que a
   teoria prevê; e a convergência chega tarde — geração **98,3 ± 20,2** contra 31,3 ± 13,2,
-  com 81% dos disparos do gate recusados contra 71%. **Velocidade é o único preço**, e é
-  esperado: as 75 primeiras gerações são de Pareto e não perseguem o predicado de
-  equilíbrio.
+  com 81% dos disparos do gate recusados contra 71%. **Em equilíbrio, nada é cobrado**; o
+  preço é a velocidade, esperada porque as 75 primeiras gerações são de Pareto e não
+  perseguem o predicado de equilíbrio, e o custo: com as mesmas gerações, o híbrido simula
+  1,5× as lutas do AG escalar — o que não explica a vantagem, como mostra a seção seguinte.
 - **O que isso muda na resposta à pergunta de pesquisa.** "Dá para equilibrar sem destruir
-  as identidades funcionais?" fica mais afirmativa: com o mesmo orçamento, τ sobe de
+  as identidades funcionais?" fica mais afirmativa: com as mesmas gerações, τ sobe de
   +0,281 para +0,522 e a Layer 3 de 3 para 4, sem perder equilíbrio. A régua funcional —
-  a que a pergunta nomeia — quase dobra.
+  a que a pergunta nomeia — quase dobra, e continua bem acima com o mesmo custo (+0,313 do
+  AG escalar com as lutas do híbrido).
 - **Ressalva:** a configuração (split 0,5, carregando a fronteira inteira) veio do
   desempate de simplicidade, não de evidência; no orçamento reduzido nenhum braço passou
   no filtro de equilíbrio e a ordenação entre splits não transferiu. Afirmar que 0,5 é o
   **melhor** split exigiria um sweep no orçamento inteiro, que não foi feito. O que está
   medido é que **este** split não cobra equilíbrio pela identidade que entrega.
+
+### Com o mesmo custo, as duas vantagens de identidade ficam (2026-12-02)
+
+Achado da revisão do orientador: os braços eram igualados por população e gerações, não por
+custo, e o texto dizia "mesmo orçamento computacional". Com a rotação do stream, o NSGA-II
+simula **1,99×** as lutas do AG escalar e o híbrido **1,50×** (`search_cost`). Uma vantagem
+do braço mais barato não é afetada — o AG escalar vence o NSGA-II em equilíbrio gastando
+metade —, mas as duas vantagens de **identidade** eram do braço mais caro. Os braços de mesmo
+custo (`equal_cost`) as refizeram com o mesmo número de avaliações da população, na amostra
+da bateria (n = 20, sementes 42–61). Cada braço repete, bit a bit, o trecho comum do braço
+da bateria (conferido no `history` das 20 sementes) e muda só o ponto de parada.
+
+| métrica | AG (150) | NSGA-II (75) | p (Holm) | Â₁₂ | AG (226) | híbrido | p (Holm) | Â₁₂ |
+|---|---|---|---|---|---|---|---|---|
+| `dominance_penalty` | 0,0355 | 0,0729 | 1,1 × 10⁻⁵ | 0,08 | 0,0325 | 0,0287 | 0,81 | 0,53 |
+| hard-counters | 0 | 2 | 0,0023 | 0,11 | 0 | 0 | 0,63 | 0,45 |
+| `drift_penalty` | 0,2473 | 0,1742 | 1,1 × 10⁻⁵ | 0,95 | 0,2362 | 0,1663 | 1,1 × 10⁻⁵ | 0,96 |
+| validador L1+L2 | 11 | 14 | 0,0052 | 0,19 | 12 | 15 | 0,0041 | 0,14 |
+| validador L3 | 3 | 3,5 | 0,021 | 0,29 (médio) | 2 | 4 | 0,0042 | 0,22 |
+| concordância τ | 0,281 | 0,530 | 0,0025 | 0,15 | 0,313 | 0,521 | 0,0010 | 0,17 |
+
+- **NSGA-II com as lutas do AG escalar (75 gerações):** a divisão se mantém inteira — as seis
+  diferenças significativas, AG escalar nas duas de equilíbrio, NSGA-II nas quatro de
+  identidade. Só a Layer 3 cai de efeito grande para médio. Metade das gerações custou ao
+  NSGA-II pouco de identidade (drift 0,1742 contra 0,1445) e ele segue desequilibrado: 2,50
+  hard-counters por execução, 3/20 rosters equilibrados.
+- **AG escalar com as lutas do híbrido (226 gerações):** a vantagem do híbrido fica com o
+  mesmo tamanho — equilíbrio sem diferença, as quatro de identidade com efeito grande,
+  p_Holm ≤ 0,0042. As 76 gerações adicionais quase não movem o AG escalar: drift 0,2473 →
+  0,2362, τ +0,281 → +0,313, Layer 3 3 → 2 na mediana; em equilíbrio, 18/20 rosters
+  equilibrados ao fim contra 16/20.
+- **Leitura.** O que separa o híbrido do AG escalar é **como** as avaliações são gastas, não
+  quantas. E o AG-226 é evidência independente do **segundo estágio**: passada a
+  convergência (geração ~31 nos dois braços), mais busca escalar não recupera a identidade
+  perdida no primeiro.
 
 ### O ciclo era medido numa resolução em que não funcionava (2026-09-22)
 

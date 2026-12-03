@@ -2267,8 +2267,9 @@ escalar refina o equilíbrio sem precisar matá-la. Três números confirmam:
 bateria, com `HYBRID_SPLIT = 0,5` e `HYBRID_CARRY = "front"`. A pergunta de pesquisa segue
 sendo comparada entre AG escalar e NSGA-II — são os dois algoritmos da literatura —, e o
 híbrido é reportado como **contribuição de método**: a escalarização direta perde a
-linhagem fiel sob avaliação ruidosa, e repartir o mesmo orçamento entre decomposição de
-Pareto e refino escalar recupera a identidade **sem custo em equilíbrio**.
+linhagem fiel sob avaliação ruidosa, e repartir as mesmas gerações entre decomposição de
+Pareto e refino escalar recupera a identidade **sem custo em equilíbrio** — também contra um
+AG escalar com as mesmas lutas ("Mesmas gerações não é mesmo custo", abaixo).
 
 **Ressalva que fica.** A configuração (0,5 / `front`) foi escolhida pelo desempate de
 simplicidade, não por evidência: no orçamento reduzido nenhum braço passou no filtro, e a
@@ -2331,3 +2332,61 @@ consequência do objetivo. O que muda é o tamanho da afirmação. A primeira co
 segunda leitura derrubada pela troca de 200 para 1000 lutas, depois do controle λ = 0; daí a
 regra, registrada em `docs/status/REVIEW.md` §2.1, de que toda afirmação feita numa régua é
 reverificada quando a régua muda.
+
+## Mesmas gerações não é mesmo custo (2026-12-02)
+
+**Problema.** A revisão do orientador apontou a expressão "mesmo orçamento computacional" no
+objetivo 4 e no resumo: a própria metodologia diz que o NSGA-II reavalia pais e filhos a cada
+geração. Os braços eram igualados por **população e gerações** (o mesmo número de
+descendentes), não por custo, e a contabilidade exata nunca tinha sido feita. Feita
+(`src/experiments/search_cost.py`, conferida contra os três laços em `test_search_cost`), por
+execução:
+
+| braço | gerações | avaliações da população | lutas | relação ao AG |
+|---|---|---|---|---|
+| AG escalar | 150 | 45.300 | 68,19 M | 1,00 |
+| NSGA-II | 150 | 90.300 | 135,45 M | 1,99 |
+| híbrido | 75 + 75 | 68.100 | 102,28 M | 1,50 |
+
+Reavaliações do melhor (gate) e confirmações de convergência somam no máximo 0,34% do custo
+do AG escalar. O desenho não estava errado — gerações iguais é a comparação usual e tem
+leitura própria —, mas toda **vantagem obtida pelo braço mais caro** podia estar medindo
+custo. Duas estavam nessa condição: a identidade do NSGA-II e a do híbrido sobre o AG
+escalar. A vantagem do AG escalar em equilíbrio, obtida com metade das lutas, não.
+
+**Mudança.** Dois braços de mesmo custo (`src/experiments/equal_cost.py`, passos 20–24 da
+bateria), cada um com as gerações que igualam **exatamente** as avaliações da população de
+outro braço (`search_cost.generations_matching`): o AG escalar com **226** gerações (= as
+68.100 do híbrido) e o NSGA-II com **75** (= as 45.300 do AG escalar). Mesma amostra da
+bateria; com a mesma semente, cada braço repete bit a bit o trecho comum do braço da bateria
+(conferido no `history` das 20 sementes) e muda só o ponto de parada. As lutas não
+coincidem por completo — reavaliações do melhor e confirmações variam —, mas diferem em
+≤ 0,35% e sempre contra o algoritmo cuja vantagem se testa (AG-226 102,50 M contra 102,28 M
+do híbrido; NSGA-II-75 67,95 M contra 68,19 M do AG escalar). Ficaram fora do
+`multi_run` para não tocar no código que carimba a bateria: um módulo novo grava em
+`results/controls/multi_run_<algo>_gen<G>.json` com o orçamento declarado ao carimbo. O
+`compare_algorithms` passou a parear braços pelas gerações **ou** pelas avaliações, e toda
+comparação grava o custo dos dois lados (`budget`) — as cinco comparações existentes foram
+regeradas com o corpo idêntico. Na tese, "mesmo orçamento" virou "mesma população e mesmo
+número de gerações", e o Protocolo ganhou a subseção de custo com a tabela acima.
+
+**Resultado: as duas vantagens de identidade ficam.**
+
+| métrica | AG (150) | NSGA-II (75) | p (Holm) | Â₁₂ | AG (226) | híbrido | p (Holm) | Â₁₂ |
+|---|---|---|---|---|---|---|---|---|
+| `dominance_penalty` | 0,0355 | 0,0729 | 1,1 × 10⁻⁵ | 0,08 | 0,0325 | 0,0287 | 0,81 | 0,53 |
+| hard-counters | 0 | 2 | 0,0023 | 0,11 | 0 | 0 | 0,63 | 0,45 |
+| `drift_penalty` | 0,2473 | 0,1742 | 1,1 × 10⁻⁵ | 0,95 | 0,2362 | 0,1663 | 1,1 × 10⁻⁵ | 0,96 |
+| validador L1+L2 | 11 | 14 | 0,0052 | 0,19 | 12 | 15 | 0,0041 | 0,14 |
+| validador L3 | 3 | 3,5 | 0,021 | 0,29 (médio) | 2 | 4 | 0,0042 | 0,22 |
+| concordância τ | 0,281 | 0,530 | 0,0025 | 0,15 | 0,313 | 0,521 | 0,0010 | 0,17 |
+
+Com as lutas do AG escalar, o NSGA-II mantém a divisão inteira: seis de seis significativas,
+só a Layer 3 cai de efeito grande para médio, e ele segue desequilibrado (2,50 hard-counters
+por execução, 3/20 rosters equilibrados). Com as lutas do híbrido, o AG escalar quase não se
+move — drift 0,2473 → 0,2362, τ +0,281 → +0,313 —, e a vantagem do híbrido fica com o mesmo
+tamanho: equilíbrio sem diferença (p_Holm ≥ 0,63), identidade com efeito grande nas quatro
+(p_Holm ≤ 0,0042). O que separa os dois é **como** as avaliações são gastas, não quantas, e as
+76 gerações adicionais que não devolvem identidade ao AG escalar são evidência independente
+do segundo estágio da perda (`07`, "O AG escalar não é ótimo na própria função"). Nenhuma
+afirmação da tese inverteu; todas ganharam a ressalva de custo resolvida.

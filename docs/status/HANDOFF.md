@@ -21,8 +21,10 @@ A versão longa anterior deste arquivo, com as tabelas da bateria, fica no git:
 - **Sistema fechado.** Motor, fitness e protocolo calibrados; canônicos declarados finais.
 - **`results/` atual.** Bateria de 2026-09-23 (n = 20, 19 passos: AG escalar, NSGA-II, os
   dois controles, o híbrido e o teste do ciclo) e validação externa regerada em 2026-09-29,
-  com o `dominance` calculado sobre a amostra somada. `py -m src.tests.test_provenance` não
-  acusa artefato obsoleto. A bateria de 2026-09-21 (reavaliação a 200 lutas) está em
+  com o `dominance` calculado sobre a amostra somada. Em 2026-12-02, passos 20–24: os braços
+  de mesmo custo (AG escalar com 226 gerações, NSGA-II com 75), as duas comparações e a
+  tabela de custo (`results/cost/`), pedidos pela revisão do orientador. Nenhum artefato
+  obsoleto. A bateria de 2026-09-21 (reavaliação a 200 lutas) está em
   `results_previous/` e não é citável.
 - **Monografia reescrita** (2026-09-29) sobre essa bateria, com números em `valores.tex` e
   figuras por `py -m src.visualization.thesis_figures`. Compila sem referência indefinida.
