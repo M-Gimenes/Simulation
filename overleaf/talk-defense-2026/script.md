@@ -2,7 +2,7 @@
 
 Defesa final à banca em 10/12/2026 (Prof. Dr. Flávio Izo e Prof. Dr. Rafael Silva Guimarães; orientador Prof. Dr. Everson Scherrer Borges): **25 minutos de fala**, seguidos da arguição.
 
-A estrutura é a do deck de 21/10, com metade do tempo nos resultados, o referencial curto e uma ideia por slide. Você fala pelos slides, sem ler: cada slide traz, nas notas do orador, os pontos-chave (a afirmação, os números exatos e a transição). Este arquivo repete as notas e dá o tempo-alvo.
+O deck é `slides.html` (abre no Chrome, funciona sem internet). A estrutura é a do deck de 21/10, com metade do tempo nos resultados, o referencial curto e uma ideia por slide. Você fala pelos slides, sem ler: cada slide traz, nas notas da janela do apresentador, os pontos-chave (a afirmação, os números exatos e a transição). Este arquivo repete as notas e dá o tempo-alvo.
 
 Todo número vem da monografia (`overleaf/TCC/valores.tex` e o capítulo de Resultados), isto é, da bateria de 23/09/2026, estendida em 02/12/2026 pelos braços de mesmo custo. As figuras novas (`figs/convergencia_ag.png`, `nulos.png`, `controle.png`, `otimo.png`, `mesmo_custo.png`, `pareto_esquema.png`) foram desenhadas a partir dos artefatos de `results/`; as demais vêm do deck de 21/10.
 
@@ -69,7 +69,7 @@ Não corte: o slide 10 (sem ele a identidade na aptidão parece circular), o 18 
 
 ## Código de cores
 
-**Azul** é o AG escalar, **laranja** o NSGA-II, **verde-água** o híbrido e **cinza-escuro** o controle sem o termo de identidade, como nas figuras da monografia. **Vermelho** é desequilíbrio (e o que se perde), **roxo** é desvio de identidade. QP1/QP2/QP3 em verde no título dizem a qual questão o slide responde.
+A cor só codifica o braço, como nas figuras da monografia: **azul** é o AG escalar, **laranja** o NSGA-II, **verde-água** o híbrido e **cinza-escuro** o controle sem o termo de identidade. O único outro tom é o **vermelho**, reservado a "frágil" e ao piso de ruído. Todo o resto é preto e cinza. O rótulo acima do título (QP1 · Equilíbrio, QP2 · Identidade, QP3 · Compromisso) diz a qual questão o slide responde.
 
 ## Pontos-chave por slide
 
@@ -294,7 +294,7 @@ Não corte: o slide 10 (sem ele a identidade na aptidão parece circular), o 18 
 
 ## Slides de reserva
 
-Ficam depois do "Obrigado" e não contam no tempo.
+Ficam depois do "Obrigado" e não contam no tempo. O slide **Reservas** é o índice: um botão por reserva, agrupado pela questão a que responde. Chega-se a ele pelo botão do "Obrigado" ou pela tecla **R** de qualquer slide. Em cada reserva, **Índice** volta à lista e **Voltar** (ou Backspace) refaz o caminho até o slide de onde você saiu: se uma pergunta chega no slide 18, R → R10 → Backspace → Backspace devolve você ao 18.
 
 - **R1**: objetivos específicos
 - **R2**: arquitetura em detalhe (laço evolutivo, operadores)
@@ -554,21 +554,24 @@ e 10 execuções. A monografia tem o gene de agarrão (11 genes), 23 asserções
 híbrido e os braços de mesmo custo. Os números citáveis são os da bateria de 23/09/2026, estendida em
 02/12/2026.
 
-## Depois de importar no Google Slides
+## Como apresentar
 
-Suba `slides.pptx` no Drive e abra com o Google Slides. A conferência foi feita numa renderização do
-PowerPoint, não no Google Slides. Vale olhar:
+Leve a pasta `talk-defense-2026` inteira: `slides.html` lê as fontes de `fonts/` e as figuras de `figs/`. Não precisa de internet.
 
-1. A fonte é **Open Sans** em todos os textos (é fonte do Google, deve vir sozinha).
-2. Nenhum título quebra linha, sobretudo nos slides 10, 21, 24, 25 e 26. Se algum quebrar, reduza-o
-   para 24 pt.
-3. Slide 5: as pontas das setas do ciclo aparecem, e os rótulos não encostam nelas.
-4. Slide 8: o rótulo "150 gerações" cobre a linha de retorno, com fundo branco.
-5. Slide 16: "inconclusivo" cabe no cartão cinza.
-6. Slide 20: a linha tracejada do ruído não encosta nos valores 3,0 e 2,9.
-7. Slide 24: a faixa verde-clara fica atrás da coluna do híbrido, alinhada aos números.
-8. R16 e R17: as tabelas cabem na largura.
-9. O QR code do último slide abre `github.com/M-Gimenes/Simulation` (teste com o celular na tela).
-10. Notas do orador: Ver > Mostrar notas do orador, ou o modo Apresentador.
+1. Abra `slides.html` no Chrome. Clique uma vez na página e aperte **F** para tela cheia.
+2. Aperte **S** para abrir a janela do apresentador. Na primeira vez, permita pop-ups para o arquivo. Arraste a janela para o notebook e deixe o deck no projetor (Windows + P → Estender). A janela mostra o slide atual e o próximo, as notas, os cortes e os pontos de controle, o cronômetro e o alvo do slide. O cronômetro começa no primeiro avanço. Quando você passa do previsto, o atraso aparece embaixo do alvo, em vermelho a partir de 1 min.
+3. Teclas, nas duas janelas:
+   - **→**, Espaço ou PageDown avançam; **←** ou PageUp voltam. O clicador comum funciona.
+   - **número + Enter** vai ao slide (14 Enter).
+   - **R** abre o índice das reservas; **Backspace** volta pelo caminho.
+   - **Home** vai à capa e **End** ao Obrigado.
+   - **B** apaga a tela; **?** lista os atalhos.
+4. Cópia de segurança: no Chrome, Ctrl+P → Salvar como PDF, margens **Nenhuma**, **Gráficos de plano de fundo** ligado. Sai um PDF de 49 páginas, um slide por página, sem notas e sem botões.
+
+Antes do dia, confira no projetor:
+
+1. O deck ocupa a tela toda (ele se ajusta à resolução, com faixas brancas se a proporção não for 16:9).
+2. A janela do apresentador abre e as notas aparecem.
+3. O QR code do último slide abre `github.com/M-Gimenes/Simulation` (teste com o celular na tela).
 
 Ajuste a saudação do slide 1 ao horário ("Bom dia" ou "Boa tarde").

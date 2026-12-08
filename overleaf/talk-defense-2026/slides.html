@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defesa de TCC · Balanceamento de arquétipos por algoritmos genéticos</title>
+<style id="deck-css">
+@font-face { font-family: "Plex Sans"; src: url("fonts/IBMPlexSans-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Plex Sans"; src: url("fonts/IBMPlexSans-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Plex Sans"; src: url("fonts/IBMPlexSans-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; }
+@font-face { font-family: "Plex Sans"; src: url("fonts/IBMPlexSans-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Plex Serif"; src: url("fonts/IBMPlexSerif-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; }
+@font-face { font-family: "Plex Serif"; src: url("fonts/IBMPlexSerif-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; }
+
+:root {
+  --ink: #151515;
+  --ink2: #3c3c3c;
+  --muted: #6c6c6c;
+  --faint: #a2a2a2;
+  --rule: #d4d4d2;
+  --wash: #f3f3f1;
+  --ag: #2a78d6;
+  --nsga: #eb6834;
+  --hib: #1baf7a;
+  --ctrl: #52514e;
+  --bad: #b3312f;
+  --serif: "Plex Serif", Georgia, "Times New Roman", serif;
+  --sans: "Plex Sans", "Segoe UI", Arial, sans-serif;
+}
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: #e8e8e5; }
+html:fullscreen, html:fullscreen body { background: #fff; }
+
+#deck { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 50% 50%; }
+
+.slide {
+  position: absolute; inset: 0; box-sizing: border-box; display: none; flex-direction: column;
+  padding: 0 72px; background: #fff; color: var(--ink);
+  font-family: var(--sans); font-size: 26px; line-height: 1.38;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+}
+.slide.active { display: flex; }
+.slide p { margin: 0; }
+.slide b, .slide strong { font-weight: 600; }
+.slide sub { font-size: .62em; vertical-align: -.28em; line-height: 0; }
+.slide sup { font-size: .62em; vertical-align: .5em; line-height: 0; }
+
+/* ---- moldura ---- */
+.top { flex: none; height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--rule); }
+.top .logo { height: 34px; filter: brightness(0); opacity: .82; }
+.sections { display: flex; gap: 30px; font-size: 17px; color: #aaa; }
+.sections .on { color: var(--ink); font-weight: 600; }
+.rctl { display: flex; align-items: center; gap: 12px; }
+.rctl .rtag { font-size: 16px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 10px; }
+.btn { font: inherit; font-size: 16px; line-height: 1.2; color: var(--ink); background: #fff; border: 1px solid #b8b8b6; border-radius: 0; padding: 7px 14px; cursor: pointer; }
+.btn:hover { border-color: var(--ink); background: var(--wash); }
+.kicker { flex: none; margin-top: 30px; height: 20px; font-size: 16px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.slide h2 { flex: none; margin: 8px 0 0; max-width: 1456px; font-family: var(--serif); font-weight: 600; font-size: 42px; line-height: 1.16; letter-spacing: -.005em; }
+.body { flex: 1; min-height: 0; margin: 40px 0 72px; position: relative; }
+.pageno { position: absolute; right: 72px; bottom: 26px; font-size: 16px; color: var(--faint); }
+
+/* ---- tipografia e blocos ---- */
+.label { font-size: 16px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); line-height: 1.3; }
+.label .cite { margin-left: 12px; font-size: 18px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.ruled { border-top: 2px solid var(--ink); padding-top: 16px; }
+.thin { border-top: 1px solid var(--rule); padding-top: 16px; }
+.muted { color: var(--muted); }
+.ink2 { color: var(--ink2); }
+.small { font-size: 21px; line-height: 1.4; }
+.xs { font-size: 18px; line-height: 1.4; }
+.lead { font-size: 30px; line-height: 1.3; }
+.h3 { font-family: var(--serif); font-weight: 600; font-size: 32px; line-height: 1.2; }
+.num { font-size: 76px; font-weight: 500; line-height: 1; letter-spacing: -.02em; }
+.num.m { font-size: 58px; }
+.num.l { font-size: 104px; }
+.take { border-left: 4px solid var(--ink); padding: 6px 0 6px 26px; font-size: 28px; line-height: 1.36; }
+.k { display: inline-block; width: .55em; height: .55em; margin-right: .38em; vertical-align: .04em; }
+.k.ag { background: var(--ag); } .k.nsga { background: var(--nsga); } .k.hib { background: var(--hib); } .k.ctrl { background: var(--ctrl); }
+.k.ink { background: var(--ink); } .k.light { background: #c2c2bf; }
+.bad { color: var(--bad); }
+.stack > * + * { margin-top: 14px; }
+.dash { list-style: none; margin: 0; padding: 0; }
+.dash li { position: relative; padding-left: 30px; }
+.dash li + li { margin-top: 10px; }
+.dash li::before { content: "—"; position: absolute; left: 0; color: var(--faint); }
+.lines { list-style: none; margin: 0; padding: 0; }
+.lines li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.lines li:first-child { padding-top: 4px; }
+.fig { margin: 0; }
+.fig img { display: block; }
+.fig figcaption { margin-top: 10px; font-size: 18px; color: var(--muted); }
+.tag { display: inline-block; border: 1px solid var(--ink2); padding: 6px 16px; font-size: 17px; font-weight: 600; letter-spacing: .1em; }
+.box { border: 1px solid #9c9c9a; background: #fff; padding: 14px 20px; box-sizing: border-box; }
+.box.out { border-style: dashed; }
+.arrow { display: flex; align-items: center; justify-content: center; font-size: 30px; color: var(--muted); }
+
+/* ---- tabelas ---- */
+.tbl { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.3; }
+.tbl th { text-align: left; font-size: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); padding: 10px 14px; border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+.tbl td { padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.tbl tbody tr:last-child td { border-bottom: 2px solid var(--ink); }
+.tbl .n { text-align: right; }
+.tbl th:first-child, .tbl td:first-child { padding-left: 0; }
+.tbl .c { text-align: center; }
+.tbl td.rowh { font-weight: 600; }
+.tbl tr.me td { font-weight: 600; border-top: 2px solid var(--ink); }
+.tbl th.grp { text-align: center; border-bottom: 1px solid var(--ink2); padding-bottom: 6px; }
+.tbl td.st-f { color: var(--bad); }
+.tbl td.st-i { color: var(--muted); }
+.tbl .def { font-weight: 600; }
+.tbl.tight td { padding: 9px 12px; }
+.tbl.tight th { padding: 8px 12px; }
+
+/* ---- capa e encerramento ---- */
+.cover { padding: 0; }
+.cover .logo-cover { position: absolute; left: 72px; top: 64px; height: 42px; filter: brightness(0); opacity: .82; }
+.cover .main { position: absolute; left: 72px; top: 196px; width: 1120px; }
+.cover h1 { margin: 18px 0 0; font-family: var(--serif); font-weight: 600; font-size: 58px; line-height: 1.12; letter-spacing: -.01em; }
+.cover .people { margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--rule); }
+.cover .author { font-size: 32px; font-weight: 600; }
+.cover .people p + p { margin-top: 6px; font-size: 23px; color: var(--ink2); }
+.cover .people .author + p { margin-top: 14px; }
+.cover .foot { position: absolute; left: 72px; bottom: 60px; font-size: 20px; color: var(--muted); }
+.cover .genome { position: absolute; right: 72px; bottom: 60px; }
+
+/* ---- grade de genes ---- */
+.genome { display: grid; grid-template-columns: repeat(8, var(--cell)) 0 repeat(3, var(--cell)); gap: var(--gap); --cell: 16px; --gap: 6px; }
+.genome i { display: block; width: var(--cell); height: var(--cell); }
+.genome i.a { background: var(--ga, #dcdcd9); }
+.genome i.w { background: var(--gw, #b4b4b1); }
+.genome i.sp { width: 0; }
+.genome-lab { display: grid; grid-template-columns: 150px auto; align-items: center; row-gap: 8px; }
+.genome-lab .genome { --cell: 30px; --gap: 7px; --ga: #3a3a3a; --gw: #b4b4b1; grid-row: 1 / span 5; grid-column: 2; }
+.genome-lab .rl { grid-column: 1; height: 30px; display: flex; align-items: center; font-size: 21px; font-weight: 600; }
+
+/* ---- barras ---- */
+.hbar { display: grid; grid-template-columns: var(--lw, 170px) 1fr 76px; align-items: center; column-gap: 16px; }
+.hbar + .hbar { margin-top: 16px; }
+.hbar .track { position: relative; height: 18px; background: #ecece9; }
+.hbar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
+.hbar .v { font-weight: 600; text-align: right; }
+
+/* ---- índice das reservas ---- */
+.rgroup .label { margin-bottom: 4px; }
+.rgroup + .rgroup { margin-top: 30px; }
+.rbtn { display: grid; grid-template-columns: 66px 1fr; align-items: center; width: 100%; margin-top: 10px; padding: 13px 18px; box-sizing: border-box; text-align: left; font: inherit; font-size: 22px; line-height: 1.25; color: var(--ink); background: #fff; border: 1px solid #c4c4c1; border-radius: 0; cursor: pointer; }
+.rbtn .rc { font-family: var(--serif); font-weight: 600; color: var(--muted); }
+.rbtn:hover { border-color: var(--ink); background: var(--wash); }
+.rbtn:hover .rc { color: var(--ink); }
+
+.notes { display: none; }
+
+/* ---- interface ---- */
+.ui { font-family: var(--sans); }
+#black { position: fixed; inset: 0; background: #000; z-index: 50; display: none; }
+#black.on { display: block; }
+#goto { position: fixed; left: 20px; bottom: 20px; z-index: 40; padding: 10px 16px; background: var(--ink); color: #fff; font-size: 18px; display: none; }
+#toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 40; padding: 10px 18px; background: rgba(21,21,21,.92); color: #fff; font-size: 15px; letter-spacing: .02em; transition: opacity .6s; }
+#toast.off { opacity: 0; pointer-events: none; }
+#help { position: fixed; inset: 0; z-index: 45; display: none; align-items: center; justify-content: center; background: rgba(255,255,255,.94); }
+#help.on { display: flex; }
+#help dl { display: grid; grid-template-columns: auto auto; gap: 10px 36px; margin: 0; font-size: 18px; color: var(--ink); }
+#help dt { font-weight: 600; text-align: right; }
+#help dd { margin: 0; color: var(--ink2); }
+#help h3 { margin: 0 0 18px; font-family: var(--serif); font-size: 26px; font-weight: 600; }
+
+@media print {
+  @page { size: 1600px 900px; margin: 0; }
+  html, body { height: auto; overflow: visible; background: #fff; }
+  #deck { position: static; transform: none !important; width: 1600px; height: auto; }
+  .slide { display: flex !important; position: relative; width: 1600px; height: 900px; break-after: page; }
+  .ui, .notes, .btn { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ================= 1 · Capa ================= -->
+<section class="slide cover" data-id="1" data-t="20">
+  <img class="logo-cover" src="figs/logo-ifes.png" alt="Ifes">
+  <div class="main">
+    <p class="label">Trabalho de Conclusão de Curso · Sistemas de Informação</p>
+    <h1>Balanceamento de arquétipos em jogos de luta por algoritmos genéticos com preservação de identidade funcional</h1>
+    <div class="people">
+      <p class="author">Matheus Gimenes de Souza</p>
+      <p>Orientador: Prof. Dr. Everson Scherrer Borges</p>
+      <p>Banca: Prof. Dr. Flávio Izo e Prof. Dr. Rafael Silva Guimarães</p>
+    </div>
+  </div>
+  <p class="foot">Cachoeiro de Itapemirim, 10 de dezembro de 2026</p>
+  <div class="genome"></div>
+  <aside class="notes"><ul>
+    <li>Bom dia/boa tarde, professores. Matheus Gimenes; orientação do professor Everson.</li>
+    <li>O trabalho aplica algoritmos genéticos ao balanceamento de personagens em jogos de luta e pergunta se é possível equilibrar um elenco sem apagar o que torna cada personagem único.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 2 · Contexto ================= -->
+<section class="slide" data-id="2" data-section="intro" data-t="40">
+  <h2>Equilibrar um elenco é caro, manual e nunca termina</h2>
+  <div class="body" style="display:grid;grid-template-columns:5fr 7fr;grid-template-rows:1fr auto;column-gap:80px;row-gap:34px">
+    <div class="ruled">
+      <p class="label">Jogos digitais</p>
+      <p class="num" style="margin-top:28px">US$ 188,8 bi</p>
+      <p class="small muted" style="margin-top:10px">receita mundial em 2025 (Newzoo)</p>
+      <p class="num" style="margin-top:40px">3,58 bi</p>
+      <p class="small muted" style="margin-top:10px">jogadores no mundo</p>
+    </div>
+    <div class="ruled">
+      <p class="label">O balanceamento hoje</p>
+      <div style="display:grid;grid-template-columns:1fr 64px 1fr;grid-template-rows:auto 46px auto;margin-top:26px">
+        <div class="box"><span class="muted xs">1</span><br>ajustar números</div>
+        <div class="arrow">→</div>
+        <div class="box"><span class="muted xs">2</span><br>testar partidas</div>
+        <div class="arrow" style="grid-column:1">↑</div>
+        <div></div>
+        <div class="arrow" style="grid-column:3">↓</div>
+        <div class="box"><span class="muted xs">4</span><br>corrigir e repetir</div>
+        <div class="arrow">←</div>
+        <div class="box"><span class="muted xs">3</span><br>observar quem domina</div>
+      </div>
+      <p class="small" style="margin-top:26px"><b>caro, manual e contínuo:</b> segue depois do lançamento, a cada atualização</p>
+    </div>
+    <p class="take" style="grid-column:1 / span 2">A computação evolutiva busca <b>automatizar parte desse ciclo</b>, com a simulação como avaliação</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Jogos digitais: US$ 188,8 bi em 2025 (Newzoo), 3,58 bi de jogadores; sobre essa base cresceram os esports.</li>
+    <li>Com competição, o equilíbrio deixa de ser só design: se poucos personagens são viáveis, o jogo perde profundidade estratégica.</li>
+    <li>Hoje é um ciclo manual: ajustar, testar, observar quem domina, corrigir. Caro (depende de jogadores que levem o sistema ao limite) e não termina com o lançamento.</li>
+    <li>Há cerca de duas décadas, a computação evolutiva estuda automatizar parte desse ciclo, usando a simulação como função de avaliação.</li>
+    <li>Transição: automatizar tem uma armadilha.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 3 · Duas formas de errar ================= -->
+<section class="slide" data-id="3" data-section="intro" data-t="40">
+  <h2>Há duas formas de errar no balanceamento de um elenco</h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;column-gap:80px;row-gap:34px">
+    <div class="ruled">
+      <p class="h3">Um personagem domina</p>
+      <p class="xs muted" style="margin-top:8px">taxa de vitória</p>
+      <div class="minibars">
+        <i class="hi" style="height:238px"></i><i style="height:104px"></i><i style="height:96px"></i><i style="height:88px"></i><i style="height:80px"></i>
+        <span class="l50"></span><span class="t50">50%</span>
+      </div>
+      <p style="margin-top:16px">todos escolhem o mesmo</p>
+    </div>
+    <div class="ruled">
+      <p class="h3">Todos ficam iguais</p>
+      <p class="xs muted" style="margin-top:8px">taxa de vitória</p>
+      <div class="minibars">
+        <i style="height:122px"></i><i style="height:122px"></i><i style="height:122px"></i><i style="height:122px"></i><i style="height:122px"></i>
+        <span class="l50"></span><span class="t50">50%</span>
+      </div>
+      <p style="margin-top:16px">a escolha deixa de importar</p>
+    </div>
+    <p class="take" style="grid-column:1 / span 2">O desafio: equilibrar <b>preservando a diferença</b></p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Erro 1, o conhecido: um personagem forte demais, e todos passam a escolhê-lo.</li>
+    <li>Erro 2, que aparece ao corrigir o primeiro: ajustar até ninguém dominar, e os personagens ficam parecidos.</li>
+    <li>No limite, cópias idênticas dão equilíbrio perfeito e a escolha deixa de importar. Esse elenco espelho é a solução trivial que uso como referência.</li>
+    <li>O desafio está entre os dois erros: equilibrar preservando a diferença.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 4 · Pergunta de pesquisa ================= -->
+<section class="slide" data-id="4" data-section="intro" data-t="45">
+  <h2>Pergunta de pesquisa</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <p style="font-family:var(--serif);font-weight:500;font-size:40px;line-height:1.25;max-width:1320px">Um algoritmo genético consegue equilibrar cinco arquétipos de um jogo de luta <span style="font-weight:600;border-bottom:3px solid var(--ink)">sem destruir suas identidades funcionais?</span></p>
+    <p class="small muted" style="margin-top:18px">identidade funcional: o modo como o personagem se comporta em luta</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);column-gap:48px;margin-top:52px">
+      <div class="ruled"><p class="label">QP1 · Equilíbrio</p><p style="margin-top:12px">o elenco fica equilibrado, também fora da otimização?</p></div>
+      <div class="ruled"><p class="label">QP2 · Identidade</p><p style="margin-top:12px">sobrevive além do que sobreviveria sem um termo de identidade?</p></div>
+      <div class="ruled"><p class="label">QP3 · Compromisso</p><p style="margin-top:12px">onde ficam o AG escalar, o NSGA-II e o híbrido?</p></div>
+    </div>
+    <p class="xs ink2" style="margin-top:auto"><b>Objetivo geral:</b> investigar se AGs mono e multiobjetivo equilibram o elenco preservando as identidades, e medir o compromisso entre as duas propriedades</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Pergunta: um AG consegue equilibrar cinco arquétipos sem destruir as identidades funcionais? Funcional = como o personagem se comporta em luta, não só os números dele.</li>
+    <li>QP1: o elenco fica equilibrado, e o equilíbrio se sustenta fora das condições em que foi otimizado?</li>
+    <li>QP2: a identidade sobrevive além do que sobreviveria se a aptidão não tivesse nenhum termo de identidade?</li>
+    <li>QP3: onde ficam o AG escalar, o NSGA-II e um híbrido dos dois no compromisso entre equilíbrio e identidade?</li>
+    <li>Objetivos específicos seguem a ordem do trabalho (modelar, simular, formular a aptidão, comparar, medir fora da busca): reserva R1.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 5 · Equilíbrio e ciclo ================= -->
+<section class="slide" data-id="5" data-section="ref" data-t="40">
+  <h2>Equilibrar não é igualar: as vantagens formam um ciclo</h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;column-gap:80px">
+    <div style="display:flex;flex-direction:column">
+      <div class="ruled">
+        <p class="label">Vantagens recíprocas<span class="cite">Adams, 2014; Elias et al., 2012</span></p>
+        <p style="margin-top:10px">cada personagem vence alguns confrontos e perde outros, sem que nenhum domine</p>
+      </div>
+      <div class="ruled" style="margin-top:34px">
+        <p class="label">Pedra-papel-tesoura<span class="cite">Gingold, 2006</span></p>
+        <p style="margin-top:10px">para nenhuma escolha ser imbatível, as vantagens precisam formar um ciclo</p>
+      </div>
+      <p class="take" style="margin-top:auto"><b>Na aptidão:</b> nenhum personagem domina o elenco, e não 50% em cada confronto</p>
+    </div>
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="label">O ciclo proposto</p>
+      <svg class="cycle" viewBox="0 0 640 440" style="width:640px;height:440px;margin:6px auto 0;display:block"></svg>
+      <p class="xs muted" style="margin-top:auto">A → B: A vence B. <b class="ink2">Hipótese do autor, medida só no fim</b></p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Duas leituras de equilíbrio: simetria estatística (50% em cada par) e vantagens recíprocas (Adams; Elias et al.): cada um vence alguns e perde outros.</li>
+    <li>Gingold mostra, nas ações de um jogo de luta, que para nenhuma escolha ser imbatível as vantagens têm de formar um ciclo, como no Pedra-Papel-Tesoura.</li>
+    <li>Levo o argumento aos personagens: cinco arquétipos, o menor elenco em que cada um vence dois e perde dois. A transposição é minha; o ciclo é hipótese, medida só no fim (slide 26).</li>
+    <li>Para a aptidão, equilibrar é impedir que alguém domine, e não forçar 50% em cada par.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 6 · Escalarização e NSGA-II ================= -->
+<section class="slide" data-id="6" data-section="ref" data-t="45">
+  <h2>Dois objetivos em conflito: somar ou comparar por dominância</h2>
+  <div class="body" style="display:grid;grid-template-columns:720px 1fr;column-gap:64px">
+    <figure class="fig"><img src="figs/pareto_esquema.png" alt="Esquema da fronteira de Pareto" style="height:566px"></figure>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:34px">
+      <div class="ruled"><p class="label"><span class="k ag"></span>Escalarização</p><p style="margin-top:10px">soma com pesos: o peso fixa o ponto do compromisso</p></div>
+      <div class="ruled"><p class="label"><span class="k nsga"></span>NSGA-II<span class="cite">Deb et al., 2002</span></p><p style="margin-top:10px">ordena em frentes de não dominância e mantém a fronteira inteira</p></div>
+      <div class="ruled"><p class="label">Aptidão ruidosa<span class="cite">Jin e Branke, 2005</span></p><p style="margin-top:10px">lutas sorteadas: o mais bem avaliado é, em parte, o mais sortudo</p></div>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Dois objetivos em conflito (equilíbrio e identidade): não há um ótimo único.</li>
+    <li>Escalarização: somar com pesos fixa de antemão o ponto do compromisso. Dominância: A domina B se não é pior em nada e é melhor em algo; os não dominados formam a fronteira.</li>
+    <li>NSGA-II (Deb et al., 2002): ordena em frentes, prefere pontos isolados, pais e filhos na mesma disputa. Knowles: separar os termos de uma soma preserva diversidade, a ideia do híbrido.</li>
+    <li>Aptidão por simulação é variável aleatória: a seleção passa a premiar sorte (Jin e Branke). Defesas: números aleatórios comuns e reavaliar o resultado final.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 7 · Trabalhos relacionados ================= -->
+<section class="slide" data-id="7" data-section="ref" data-t="35" data-cut="1|Diga só a lacuna, a última linha da tabela (~20 s).">
+  <h2>Trabalhos relacionados: nenhum mede se a identidade sobrevive</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <table class="tbl">
+      <thead><tr><th style="width:21%">Trabalho</th><th style="width:19%">Domínio</th><th style="width:24%">Formulação</th><th class="c">Luta em<br>tempo real</th><th class="c">Equilíbrio ×<br>identidade</th><th class="c">Identidade<br>fora da busca</th></tr></thead>
+      <tbody>
+        <tr><td class="rowh">Hom e Marks (2007)</td><td>jogos de tabuleiro</td><td>AG sobre as regras</td><td class="c muted">—</td><td class="c muted">—</td><td class="c muted">—</td></tr>
+        <tr><td class="rowh">Browne e Maire (2010)</td><td>jogos completos</td><td>evolução da estrutura do jogo</td><td class="c muted">—</td><td class="c muted">—</td><td class="c muted">—</td></tr>
+        <tr><td class="rowh">Chen et al. (2014)</td><td>MMORPG, combate por turnos</td><td>coevolução cooperativa</td><td class="c muted">—</td><td class="c muted">—</td><td class="c muted">—</td></tr>
+        <tr><td class="rowh">Volz et al. (2016)</td><td>jogo de cartas</td><td>multiobjetivo: justiça e interesse</td><td class="c muted">—</td><td class="c muted">—</td><td class="c muted">—</td></tr>
+        <tr class="me"><td>Este trabalho</td><td>jogo de luta em tempo real</td><td>AG escalar, NSGA-II e híbrido</td><td class="c">sim</td><td class="c">sim</td><td class="c">sim</td></tr>
+      </tbody>
+    </table>
+    <p class="xs muted" style="margin-top:auto">O campo: geração de conteúdo baseada em busca (Togelius et al., 2011). De Browne e Maire vem o princípio de avaliar o artefato fora da aptidão, usado na validação externa.</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Busca aplicada ao balanceamento há duas décadas (geração de conteúdo baseada em busca, Togelius et al.).</li>
+    <li>Hom e Marks: regras de jogos de tabuleiro. Browne e Maire: jogos inteiros, avaliados por medidas externas à aptidão, princípio que adoto.</li>
+    <li>Mais próximo: Chen et al., raças de um MMORPG em combate por turnos. Volz et al.: multiobjetivo num jogo de cartas.</li>
+    <li>Lacuna: nenhum trata luta em tempo real, formula equilíbrio contra identidade, nem mede se a identidade sobrevive.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 8 · Arquitetura ================= -->
+<section class="slide" data-id="8" data-section="met" data-t="50">
+  <h2>A busca usa a simulação como caixa-preta</h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:space-between">
+    <div class="box" style="border-color:var(--ink2);display:flex;align-items:baseline;gap:22px"><span class="label">Perfis canônicos</span><span>a premissa: referência do desvio e semente da geração 0 do AG escalar</span></div>
+    <div style="position:relative;height:216px">
+      <div style="display:grid;grid-template-columns:1fr 52px 1fr 52px 1fr 52px 1fr;height:150px">
+        <div class="box"><p class="label">População</p><p style="margin-top:10px">300 elencos</p></div>
+        <div class="arrow">→</div>
+        <div class="box"><p class="label">Avaliação</p><p style="margin-top:10px">simulador: 10 pares × 150 lutas</p></div>
+        <div class="arrow">→</div>
+        <div class="box"><p class="label">Seleção</p><p style="margin-top:10px">elitismo e torneio</p></div>
+        <div class="arrow">→</div>
+        <div class="box"><p class="label">Variação</p><p style="margin-top:10px">cruzamento e mutação</p></div>
+      </div>
+      <div class="loopline" style="left:162px;width:1132px;top:150px;height:44px"><span>150 gerações</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:5fr 52px 9fr;height:132px">
+      <div class="box"><p class="label">Saída</p><p style="margin-top:10px">o melhor elenco, ou a fronteira de Pareto</p></div>
+      <div class="arrow">→</div>
+      <div class="box out"><p class="label muted">Medido depois, fora do laço</p><p style="margin-top:10px">1.000 lutas · validador · τ · ciclo · regras novas: <b>nada volta à busca</b></p></div>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Duas camadas: a simulação decide as lutas sem conhecer os objetivos; a otimização a usa como caixa-preta.</li>
+    <li>Perfis canônicos são a premissa: referência do desvio e, no AG escalar, semente da geração zero ao lado de 299 elencos sorteados.</li>
+    <li>Na mesma geração, todos os elencos enfrentam os mesmos sorteios, semeados luta a luta; os sorteios mudam a cada geração, para a busca não se ajustar a eles.</li>
+    <li>Operadores: elitismo de 10%, torneio de 3, cruzamento que passa cada personagem inteiro de um pai, mutação gaussiana em 5% dos genes, com passo 4× menor nos pesos (isso volta nos resultados).</li>
+    <li>Tudo o que é medido no fim nunca volta ao laço.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 9 · Representação e simulador ================= -->
+<section class="slide" data-id="9" data-section="met" data-t="55">
+  <h2>Um simulador em que cada gene muda o resultado</h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;column-gap:80px">
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="label">Uma luta</p>
+      <svg viewBox="0 0 660 96" style="width:660px;height:96px;margin-top:22px" aria-hidden="true">
+        <line x1="0" y1="70" x2="660" y2="70" stroke="#9c9c9a" stroke-width="2"/>
+        <rect x="196" y="22" width="18" height="48" fill="#151515"/>
+        <rect x="414" y="22" width="18" height="48" fill="#8c8c89"/>
+        <line x1="222" y1="40" x2="406" y2="40" stroke="#6c6c6c" stroke-width="1.5" marker-start="url(#tick)" marker-end="url(#tick)"/>
+        <text x="314" y="30" text-anchor="middle" font-size="17" fill="#6c6c6c">distância</text>
+        <defs><marker id="tick" viewBox="0 0 2 12" refX="1" refY="6" markerWidth="2" markerHeight="12" orient="auto"><rect width="2" height="12" fill="#6c6c6c"/></marker></defs>
+      </svg>
+      <p class="xs muted" style="margin-top:8px">campo de uma dimensão · 1 tick = 5 sub-ticks</p>
+      <p style="margin-top:28px"><b>Postura:</b> sorteada pelos pesos</p>
+      <div style="display:flex;gap:14px;margin-top:12px"><span class="tag">FRENTE</span><span class="tag">RECUAR</span><span class="tag">GUARDA</span></div>
+      <p style="margin-top:28px"><b>Ataque:</b> uma regra</p>
+      <p class="small ink2" style="margin-top:6px">recarga pronta · oponente ao alcance · não está guardando</p>
+    </div>
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="label">Um indivíduo é um elenco</p>
+      <div class="genome-lab" style="margin-top:22px">
+        <span class="rl">Zoner</span><span class="rl">Rushdown</span><span class="rl">Combo M.</span><span class="rl">Grappler</span><span class="rl">Turtle</span>
+        <div class="genome"></div>
+      </div>
+      <p class="xs ink2" style="margin-top:18px"><span class="k ink"></span>8 atributos: o que pode fazer &nbsp;&nbsp; <span class="k light"></span>3 pesos: o que tende a fazer</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;margin-top:auto">
+        <p><span class="num m">55</span> <span class="small muted">genes</span></p>
+        <p><span class="num m">1.500</span> <span class="small muted">lutas</span></p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Cada personagem tem 11 genes: 8 atributos (vida, dano, intervalo entre golpes, alcance, velocidade, atordoamento, repulsão, agarrão), o que ele pode fazer, e 3 pesos, o que ele tende a fazer.</li>
+    <li>Decisão central: dois canais. A postura (avançar, recuar, guardar) é sorteada com probabilidade proporcional aos pesos e mantida por um tick de 5 sub-ticks; é a única fonte de aleatoriedade.</li>
+    <li>O ataque é uma regra: sai quando a recarga terminou, o oponente está ao alcance e o personagem não está guardando. Isso faz do controle de distância uma estratégia: o Zoner ataca recuando.</li>
+    <li>A guarda reduz o dano em 40%; o agarrão rompe a guarda (só contra quem guarda).</li>
+    <li>O indivíduo do AG é o elenco inteiro: 55 genes, avaliado em 10 confrontos de 150 lutas.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 10 · Aptidão ================= -->
+<section class="slide" data-id="10" data-section="met" data-t="55" data-keep="sem ele a identidade na aptidão parece circular">
+  <h2>A aptidão diz o que cada arquétipo é, nunca quem deve vencer</h2>
+  <div class="body" style="display:grid;grid-template-columns:8fr 5fr;column-gap:64px">
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="label">Na aptidão</p>
+      <p class="h3" style="margin-top:16px">desequilíbrio</p>
+      <p style="margin-top:4px">nenhum personagem domina o elenco</p>
+      <p class="small muted" style="margin-top:4px">taxa global longe de 50% · confronto acima de 65% · massacres</p>
+      <p class="small" style="margin-top:6px"><b>só a distância a 50%, nunca a direção</b></p>
+      <div class="thin" style="margin-top:22px">
+        <p class="h3">desvio</p>
+        <p style="margin-top:4px">distância de cada gene ao perfil canônico</p>
+        <p class="small muted" style="margin-top:4px">peso 3 nos genes que definem o arquétipo</p>
+      </div>
+      <p class="small" style="margin-top:auto"><span class="k ag"></span><b>AG escalar:</b> soma com pesos iguais &nbsp;·&nbsp; <span class="k nsga"></span><b>NSGA-II:</b> minimiza os dois</p>
+    </div>
+    <div class="box out" style="padding:16px 30px;align-self:start">
+      <p class="label muted">Só medido depois</p>
+      <ul class="lines" style="margin-top:18px">
+        <li><b>quem vence quem</b><br><span class="small muted">o ciclo entre os arquétipos</span></li>
+        <li><b>identidade funcional</b><br><span class="small muted">o comportamento em luta</span></li>
+        <li style="border-bottom:0"><b>regras novas</b><br><span class="small muted">o equilíbrio fora do treino</span></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>A linha que evita a circularidade: a aptidão pode conter o que cada arquétipo é (premissa); nunca quem deve vencer quem nem se equilíbrio e identidade são compatíveis (resposta).</li>
+    <li>Desequilíbrio, três termos: principal, a distância de cada taxa global a 50% (RMS); secundários, confrontos acima de 65% (entre o 6-4 saudável e o 7-3 de um counter) e lutas decididas por massacre. Todos cegos à direção.</li>
+    <li>Desvio: distância de cada gene ao canônico, normalizada pela faixa, com peso 3 nos genes definidores (ex.: alcance do Zoner, agarrão do Grappler).</li>
+    <li>É penalidade, não restrição: pode perder a disputa, e perde (o AG termina com 11 de 18 asserções estruturais).</li>
+    <li>AG escalar soma com pesos iguais (λ = 1, o joelho de uma varredura); NSGA-II minimiza os dois separados.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 11 · Duas réguas ================= -->
+<section class="slide" data-id="11" data-section="met" data-t="50">
+  <h2>Duas réguas de identidade: os genes e o comportamento</h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;column-gap:80px">
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="label">Estrutural</p>
+      <p class="h3" style="margin-top:14px">Os genes ainda são reconhecíveis?</p>
+      <ul class="dash" style="margin-top:22px"><li>desvio do canônico</li><li>18 asserções sobre genes</li></ul>
+      <p class="small muted" style="margin-top:14px">ex.: o Rushdown é o mais rápido</p>
+      <p class="thin" style="margin-top:auto">mede o mesmo eixo da aptidão: <b>parcialmente endógena</b></p>
+    </div>
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="label">Funcional</p>
+      <p class="h3" style="margin-top:14px">O personagem ainda joga como ele?</p>
+      <ul class="dash" style="margin-top:22px"><li>5 asserções de comportamento</li><li>concordância τ: a ordem dos 5 em 10 métricas de luta</li></ul>
+      <p class="small muted" style="margin-top:14px">ex.: o Rushdown conecta mais golpes</p>
+      <p class="thin" style="margin-top:auto">nenhum termo da aptidão a vê: <b>é a régua da pergunta</b></p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>A pergunta fala em identidade funcional, então são duas réguas, uma de cada lado da linha premissa/resposta.</li>
+    <li>Estrutural: o desvio e 18 asserções sobre genes (13 entre personagens, 5 no mesmo personagem). Mede o mesmo eixo do termo de desvio, então é parcialmente endógena: superar os nulos nela é esperado.</li>
+    <li>Funcional: 5 asserções de comportamento (Zoner luta mais longe, Rushdown conecta mais golpes, Turtle escolhe mais defesa, Combo Master atordoa mais, Grappler causa mais dano através da guarda). Empate conta contra.</li>
+    <li>Concordância τ: τ-b de Kendall entre a ordem canônica e a do elenco nas 10 métricas de comportamento; 1 é a ordem canônica, 0 é o acaso.</li>
+    <li>É held-out, não independente: cada asserção de comportamento é consequência próxima de um gene definidor.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 12 · Três algoritmos e o custo ================= -->
+<section class="slide" data-id="12" data-section="met" data-t="45">
+  <h2>Três algoritmos, as mesmas gerações, custos diferentes</h2>
+  <div class="body" style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr auto;column-gap:56px;row-gap:34px">
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="h3"><span class="k ag"></span>AG escalar</p>
+      <div style="margin-top:12px;height:96px"><p>soma dos dois termos</p><p class="small muted">canônico na geração 0</p></div>
+      <p style="margin-top:56px"><span class="num m">1,00×</span> <span class="small muted">lutas</span></p>
+      <div style="height:10px;margin-top:14px;width:50.3%;background:var(--ag)"></div>
+    </div>
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="h3"><span class="k nsga"></span>NSGA-II</p>
+      <div style="margin-top:12px;height:96px"><p>dois objetivos, por dominância</p><p class="small muted">população sorteada</p></div>
+      <p style="margin-top:56px"><span class="num m">1,99×</span> <span class="small muted">lutas</span></p>
+      <div style="height:10px;margin-top:14px;width:100%;background:var(--nsga)"></div>
+    </div>
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="h3"><span class="k hib"></span>Híbrido</p>
+      <div style="margin-top:12px;height:96px"><p>75 gerações de NSGA-II, depois 75 de AG escalar</p></div>
+      <p style="margin-top:56px"><span class="num m">1,50×</span> <span class="small muted">lutas</span></p>
+      <div style="height:10px;margin-top:14px;width:75.4%;background:var(--hib)"></div>
+    </div>
+    <p class="take" style="grid-column:1 / span 3"><b>Mesmas gerações não são mesmo custo:</b> cada vantagem do braço mais caro é refeita com o mesmo número de avaliações</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>AG escalar: soma dos dois termos; o canônico entra na geração 0.</li>
+    <li>NSGA-II: dois objetivos por dominância; população inicial sorteada (o canônico, com desvio zero, ficaria imortal na primeira frente). Entra nos testes pelo ponto da fronteira que minimiza a mesma soma (scalar_optimum), escolhido antes da bateria.</li>
+    <li>Híbrido: metade das gerações em NSGA-II, depois AG escalar semeado com a fronteira. Ideia de Knowles: separar os termos protege a diversidade no início.</li>
+    <li>Mesma população e gerações, mas não o mesmo custo: o NSGA-II reavalia pais e filhos (1,99× as lutas; 135 contra 68 milhões por execução) e o híbrido faz 1,50×.</li>
+    <li>Por isso, toda vantagem do braço mais caro é refeita com o mesmo número de avaliações (slide 25).</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 13 · Protocolo ================= -->
+<section class="slide" data-id="13" data-section="met" data-t="45" data-checkpoint="9:25" data-cut="4|Só os quatro números grandes (~20 s).">
+  <h2>Protocolo: execuções pareadas, controles e réguas com piso</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <div class="ruled" style="display:grid;grid-template-columns:repeat(4,1fr);padding-top:0">
+      <div class="stat"><p class="num">20</p><p class="small ink2">execuções por braço, com as mesmas sementes</p></div>
+      <div class="stat"><p class="num">7</p><p class="small ink2">braços: 3 algoritmos, 2 controles, 2 de mesmo custo</p></div>
+      <div class="stat"><p class="num">1.000</p><p class="small ink2">lutas por par na reavaliação final</p></div>
+      <div class="stat"><p class="num">35</p><p class="small ink2">elencos nulos: o piso de cada métrica</p></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:80px;margin-top:72px">
+      <div class="thin">
+        <p class="label">Controles do AG escalar</p>
+        <p style="margin-top:12px"><b>sem o termo de identidade:</b> o contrafactual da QP2</p>
+        <p style="margin-top:6px"><b>sem a semente canônica</b></p>
+      </div>
+      <div class="thin">
+        <p class="label">Estatística</p>
+        <p style="margin-top:12px"><b>Wilcoxon pareado · Â<sub>12</sub> · Holm</b></p>
+        <p style="margin-top:6px">sobre uma família fixa: 2 métricas de equilíbrio e 4 de identidade</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>20 execuções por braço, sementes 42 a 61, as mesmas em todos: a mesma semente fixa população inicial, operadores e sorteios, então o desenho é pareado. 20 é o menor n com ≥ 80% de poder para efeito grande.</li>
+    <li>Teste: Wilcoxon pareado, tamanho de efeito Â12 e correção de Holm sobre uma família fixa (desequilíbrio, hard counters, desvio, asserções de genes, de comportamento e τ).</li>
+    <li>Controles: o AG escalar sem o termo de identidade (λ = 0) e sem a semente canônica; um fator trocado de cada vez. Mesmo custo: NSGA-II com 75 gerações e AG com 226.</li>
+    <li>Elencos finais reavaliados com 1.000 lutas por par em sorteios inéditos, e lidos contra 35 modelos nulos (5 espelhos e 30 sorteados).</li>
+    <li>Transição: os resultados, na ordem das três questões.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 14 · QP1 hierarquia → equilíbrio ================= -->
+<section class="slide" data-id="14" data-section="res" data-kicker="QP1 · Equilíbrio" data-t="50">
+  <h2>O AG escalar leva uma hierarquia ao equilíbrio</h2>
+  <div class="body" style="display:grid;grid-template-columns:930px 1fr;column-gap:64px">
+    <figure class="fig"><img src="figs/matrizes.png" alt="Matrizes de vitória: canônico e AG escalar" style="width:930px"><figcaption>% de vitórias da linha contra a coluna; à direita, a média das 20 execuções</figcaption></figure>
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="label">Desequilíbrio (mediana)</p>
+      <p class="num" style="margin-top:26px">1,28</p>
+      <p class="small muted" style="margin-top:6px">canônico</p>
+      <p class="arrow" style="justify-content:flex-start;margin:14px 0 10px 18px">↓</p>
+      <p class="num">0,036</p>
+      <p class="small muted" style="margin-top:6px"><span class="k ag"></span>AG escalar</p>
+      <p class="thin" style="margin-top:auto"><b>todos os confrontos entre 46% e 54%</b></p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>O canônico, à esquerda, é uma hierarquia: o Rushdown vence praticamente tudo, o Turtle nada; 9 de 10 pares são hard counters, desequilíbrio 1,28 (nível de elenco sorteado).</li>
+    <li>À direita, a média das 20 execuções do AG escalar: todos os confrontos entre 46% e 54%. Desequilíbrio mediano 0,036, reavaliado com 1.000 lutas por par.</li>
+    <li>Perto da simetria, mas não nela: as taxas globais ficam a 1,6 ponto de 50%, contra 0,7 de puro ruído num elenco espelho.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 15 · QP1 convergência ================= -->
+<section class="slide" data-id="15" data-section="res" data-kicker="QP1 · Equilíbrio" data-t="50" data-cut="2|Só “20 de 20 convergem, mas 50 de 70 equilíbrios do laço não sobreviveram a sorteios novos; 16 terminam equilibrados” (~25 s).">
+  <h2>Converge rápido, mas o laço engana</h2>
+  <div class="body" style="display:grid;grid-template-columns:940px 1fr;column-gap:64px">
+    <figure class="fig"><img src="figs/convergencia_ag.png" alt="Convergência do AG escalar" style="width:940px"></figure>
+    <div style="display:flex;flex-direction:column;justify-content:space-between">
+      <div class="ruled"><p class="num m">20/20</p><p style="margin-top:8px"><b>execuções convergem</b></p><p class="small muted">na geração 31, em média</p></div>
+      <div class="thin"><p class="num m">50 de 70</p><p style="margin-top:8px"><b>equilíbrios do laço recusados</b></p><p class="small muted">por sorteios inéditos</p></div>
+      <div class="thin"><p class="num m">16/20</p><p style="margin-top:8px"><b>terminam equilibradas</b></p><p class="small muted">na reavaliação final</p></div>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Convergir exige o predicado de equilíbrio (todo personagem entre 40% e 60% global, nenhum par além de 65%) no laço E numa reavaliação com sorteios que a busca nunca viu.</li>
+    <li>O desequilíbrio do melhor elenco cai mais de uma ordem de grandeza em 30 gerações (0,68 → 0,030) e oscila num patamar, como esperado com a rotação dos sorteios.</li>
+    <li>Todas as 20 convergem, em média na geração 31 (entre 13 e 56).</li>
+    <li>Mas das 70 vezes em que o melhor elenco pareceu equilibrado no laço, 50 não sobreviveram aos sorteios inéditos: a busca se ajusta aos sorteios que viu. Por isso a confirmação.</li>
+    <li>Convergir é o primeiro sucesso confirmado, não um estado estável: ao fim, 16 de 20 estão equilibrados.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 16 · QP1 fora do laço ================= -->
+<section class="slide" data-id="16" data-section="res" data-kicker="QP1 · Equilíbrio" data-t="55">
+  <h2>Fora do laço, o equilíbrio se repete, mas depende das regras</h2>
+  <div class="body" style="display:grid;grid-template-columns:5fr 9fr;column-gap:72px">
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="label">Sorteios inéditos</p>
+      <p class="num m" style="margin-top:22px">replica</p>
+      <p style="margin-top:18px">5.000 lutas por par, regras do treino: todos os confrontos dentro da faixa</p>
+      <p class="small muted" style="margin-top:auto">o único dos 4 elencos testados que replica (AG escalar, dois pontos do NSGA-II e o canônico)</p>
+    </div>
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="label">Uma regra do combate alterada por vez</p>
+      <table class="tbl rules" style="margin-top:10px">
+        <tbody>
+          <tr><td class="rowh">Distância inicial</td><td class="n">40</td><td>robusto</td><td class="n">60</td><td>robusto</td></tr>
+          <tr><td class="rowh">Tamanho do campo</td><td class="n">80</td><td class="st-f"><b>frágil</b></td><td class="n">120</td><td>robusto</td></tr>
+          <tr><td class="rowh">Persistência da intenção</td><td class="n">4</td><td class="st-i">inconclusivo</td><td class="n">6</td><td class="st-f"><b>frágil</b></td></tr>
+          <tr><td class="rowh">Multiplicador da guarda</td><td class="n">0,55</td><td class="st-i">inconclusivo</td><td class="n">0,65</td><td>robusto</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:auto">4 robustas · 2 inconclusivas · <span class="bad">2 frágeis</span></p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Equilibrar no laço não basta. Validação externa do elenco da semente 42: 10 sementes inéditas, 5.000 lutas por par, cada taxa classificada pelo intervalo de Wilson de 95% contra a faixa.</li>
+    <li>Replica: desequilíbrio 0,033 fora do laço (0,025 dentro). É o único dos 4 elencos testados que replica (scalar_optimum e joelho do NSGA-II e o canônico falham).</li>
+    <li>Mudando uma regra de combate por vez: robusto em 4 de 8, inconclusivo em 2, frágil em 2: campo 80 (Zoner vence Turtle em 68,8%) e persistência 6 (Combo Master vence Turtle em 69,4%).</li>
+    <li>Leitura: equilíbrio real, ajustado à escala de tempo da política. Resposta à QP1: sim.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 17 · QP2 acaso ================= -->
+<section class="slide" data-id="17" data-section="res" data-kicker="QP2 · Identidade" data-t="45">
+  <h2>O acaso já tem identidade</h2>
+  <div class="body" style="display:grid;grid-template-columns:880px 1fr;column-gap:64px">
+    <figure class="fig"><img src="figs/nulos.png" alt="Identidade dos elencos nulos e do AG escalar" style="width:880px"></figure>
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="label">Um elenco, sozinho</p>
+      <p class="h3" style="margin-top:18px;font-size:36px">empata com o melhor de 30 elencos sorteados</p>
+      <p class="ink2" style="margin-top:18px">3 de 5 asserções de comportamento; τ de 0,31 contra 0,32</p>
+      <p class="take" style="margin-top:auto">A evidência precisa de um <b>controle otimizado</b></p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Nenhuma métrica de identidade tem piso zero. Medi o piso com 35 elencos nulos: 5 espelhos e 30 sorteados.</li>
+    <li>O sorteado médio satisfaz 1 de 5 asserções de comportamento e tem τ próximo de zero; mas o melhor dos 30 chega a 3 de 5 e τ de 0,32.</li>
+    <li>O elenco do AG da semente 42 tem 3 de 5 e τ de 0,31: empata com o melhor nulo (p = 0,03 e 0,06).</li>
+    <li>Diante de nulos, um elenco isolado não tem resolução para concluir. A evidência tem de vir de um controle otimizado: o mesmo AG, sem o termo de identidade.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 18 · QP2 controle ================= -->
+<section class="slide" data-id="18" data-section="res" data-kicker="QP2 · Identidade" data-t="60" data-keep="o controle é a evidência da QP2">
+  <h2>Sem o termo de identidade, ela cai ao nível do acaso</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <div style="display:grid;grid-template-columns:7fr 6fr;column-gap:64px;align-items:end">
+      <div>
+        <p style="display:flex;align-items:baseline;gap:22px"><span class="num muted" style="font-family:var(--serif)">τ</span><span class="num">0,28</span><span class="num muted" style="font-weight:400">→</span><span class="num">−0,03</span></p>
+        <p class="small ink2" style="margin-top:10px"><span class="k ag"></span>AG escalar &nbsp;→&nbsp; <span class="k ctrl"></span>sem o termo (λ = 0)</p>
+      </div>
+      <div class="ruled">
+        <p style="font-size:28px"><b>4 de 4 métricas de identidade perdidas</b></p>
+        <p class="small muted" style="margin-top:6px">efeito grande, p corrigido ≤ 0,0044; equilíbrio não se separa (p = 0,059)</p>
+      </div>
+    </div>
+    <figure class="fig" style="margin-top:auto"><img src="figs/controle.png" alt="AG escalar contra o controle sem o termo de identidade" style="width:1320px;margin:0 auto"><figcaption style="text-align:right">tracejado: média dos elencos sorteados</figcaption></figure>
+  </div>
+  <aside class="notes"><ul>
+    <li>O mesmo algoritmo, a mesma amostra e as mesmas gerações, sem o termo de desvio.</li>
+    <li>Perde identidade nas 4 métricas, todas com efeito grande e p corrigido ≤ 0,0044, e cai na linha dos sorteados: desvio 0,41 (sorteado 0,42), 6 asserções de genes, 1 de comportamento, τ de −0,03 (média +0,007).</li>
+    <li>No equilíbrio, os braços não se separam: 0,036 contra 0,043, p bruto 0,030, p de Holm 0,059. A identidade não custou equilíbrio mensurável; não digo que ela melhore o equilíbrio.</li>
+    <li>Se perguntarem: com 200 lutas por par essa diferença aparecia significativa; com 1.000, os mesmos elencos deixaram de separar (reserva R12).</li>
+    <li>A identidade que sobrevive se deve ao termo, mas é parcial: 3 de 5. O que se perde?</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 19 · QP2 Rushdown ================= -->
+<section class="slide" data-id="19" data-section="res" data-kicker="QP2 · Identidade" data-t="55">
+  <h2>O Rushdown continua rápido, mas deixa de pressionar</h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;column-gap:80px">
+    <div class="ruled" style="--lw:330px">
+      <p class="label">Asserções do Rushdown no AG escalar</p>
+      <p class="xs muted" style="margin-top:4px">execuções em que valem, de 20</p>
+      <p class="label muted" style="margin:22px 0 10px;font-size:14px">Genes</p>
+      <div class="hbar small"><span>é o mais rápido</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="v">16/20</span></div>
+      <div class="hbar small"><span>tem o menor intervalo entre golpes</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="v">16/20</span></div>
+      <p class="label muted" style="margin:30px 0 10px;font-size:14px">Comportamento</p>
+      <div class="hbar small"><span>é o que mais avança</span><span class="track"><span class="fill" style="width:25%"></span></span><span class="v">5/20</span></div>
+      <div class="hbar small"><span>é o que mais conecta golpes</span><span class="track"><span class="fill" style="width:15%"></span></span><span class="v">3/20</span></div>
+    </div>
+    <div class="ruled" style="display:flex;flex-direction:column;--lw:150px">
+      <p class="label">Chance de avançar do Rushdown</p>
+      <div style="margin-top:30px">
+        <div class="hbar small"><span>canônico</span><span class="track"><span class="fill" style="width:86%"></span></span><span class="v">86%</span></div>
+        <div class="hbar small"><span>NSGA-II</span><span class="track"><span class="fill" style="width:48%;background:var(--nsga)"></span></span><span class="v">48%</span></div>
+        <div class="hbar small"><span>híbrido</span><span class="track"><span class="fill" style="width:47%;background:var(--hib)"></span></span><span class="v">47%</span></div>
+        <div class="hbar small"><span>AG escalar</span><span class="track"><span class="fill" style="width:39%;background:var(--ag)"></span></span><span class="v">39%</span></div>
+        <div class="hbar small"><span>sem o termo</span><span class="track"><span class="fill" style="width:35%;background:var(--ctrl)"></span></span><span class="v">35%</span></div>
+      </div>
+      <p class="small muted" style="margin-top:40px">os cinco personagens convergem para uma política parecida</p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Olhando asserção por asserção: o AG preserva o ritmo do Rushdown, que é o mais rápido e o de menor intervalo entre golpes em 16 de 20 execuções.</li>
+    <li>Mas ser o que mais avança vale em só 5 de 20, e em todos os braços fica em 4 ou 5 de 20; o Combo Master passa a avançar mais que ele em 10 das 20 execuções do AG.</li>
+    <li>O Rushdown canônico avança em 86% das intenções; no AG escalar, em 39% (48% no NSGA-II, 47% no híbrido). Os cinco personagens se aproximam de um perfil comum, que recua pouco.</li>
+    <li>Consequência funcional: ele é o que mais conecta golpes em só 3 de 20. A estrutura sobrevive enquanto a função se perde, e por isso a pergunta exige a medida funcional.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 20 · QP2 por que a política se perde ================= -->
+<section class="slide" data-id="20" data-section="res" data-kicker="QP2 · Identidade" data-t="55" data-checkpoint="15:35" data-cut="3|Só “o passo dos pesos é 4× menor, e cada mutação some no ruído; com o passo dos atributos, eles pesam mais que o atordoamento” (~25 s).">
+  <h2>Por quê? A busca mal enxerga a política</h2>
+  <div class="body" style="display:grid;grid-template-columns:8fr 5fr;column-gap:72px">
+    <div class="ruled">
+      <p class="label">Quanto cada peso move a taxa de vitória</p>
+      <p class="xs muted" style="margin-top:4px">pontos percentuais; elenco do AG escalar, semente 42</p>
+      <p class="xs ink2" style="margin-top:14px"><span class="k light"></span>passo atual &nbsp;&nbsp; <span class="k ink"></span>passo dos atributos</p>
+      <div class="wchart" style="margin-top:22px">
+        <div class="wrow"><span class="wl">FRENTE</span><div class="wb"><span><i class="cur" style="width:111px"></i><b>3,0</b></span><span><i class="att" style="width:529px"></i><b>14,3</b></span></div></div>
+        <div class="wrow"><span class="wl">RECUAR</span><div class="wb"><span><i class="cur" style="width:178px"></i><b>4,8</b></span><span><i class="att" style="width:610px"></i><b>16,5</b></span></div></div>
+        <div class="wrow"><span class="wl">GUARDA</span><div class="wb"><span><i class="cur" style="width:107px"></i><b>2,9</b></span><span><i class="att" style="width:459px"></i><b>12,4</b></span></div></div>
+        <span class="vline noise" style="left:270px"><em>ruído 3,5</em></span>
+        <span class="vline stun" style="left:525px"><em>atordoamento 10,4</em></span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column">
+      <p class="num l">4×</p>
+      <p style="margin-top:10px;font-size:28px"><b>menor: o passo de mutação dos pesos</b></p>
+      <p class="ink2" style="margin-top:16px">com o passo dos atributos, os pesos movem a vitória mais que o atordoamento (10,4)</p>
+      <p class="take" style="margin-top:auto">A política pesa no combate; cada mutação dela <b>some no ruído</b></p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Análise de sensibilidade no elenco da semente 42: desloca cada gene um desvio de mutação para cada lado. O alcance move a taxa global em 30,8 pontos; o piso de ruído medido é 3,5.</li>
+    <li>No passo atual, os três pesos movem de 2,9 a 4,8 pontos: FRENTE e GUARDA ficam abaixo do ruído, RECUAR no limite.</li>
+    <li>Com a mesma janela relativa dos atributos (10% da faixa), os pesos movem de 12 a 17 pontos, acima do atordoamento (10,4). A política pesa no combate.</li>
+    <li>O passo 4× menor, escolhido para dar inércia à estratégia, faz cada mutação sumir no ruído; o termo de desvio, exato mas pequeno a cada passo, é encoberto pelo ruído do equilíbrio.</li>
+    <li>Lição prática: calibrar o passo de cada parâmetro contra o ruído da avaliação. Fecha a QP2: em parte, e graças ao termo.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 21 · QP3 fronteira ================= -->
+<section class="slide" data-id="21" data-section="res" data-kicker="QP3 · Compromisso" data-t="55">
+  <h2>Nenhum domina: o AG equilibra, o NSGA-II preserva</h2>
+  <div class="body" style="display:grid;grid-template-columns:960px 1fr;column-gap:64px">
+    <figure class="fig"><img src="figs/fronteira.png" alt="Fronteiras do NSGA-II e pontos do AG escalar" style="width:960px"></figure>
+    <div style="display:flex;flex-direction:column">
+      <div class="ruled"><p class="label"><span class="k nsga"></span>NSGA-II</p><p style="margin-top:10px"><b>mais identidade: τ 0,54</b></p><p class="small muted">mas 2,8 counters por elenco e nenhum equilibrado</p></div>
+      <div class="ruled" style="margin-top:30px"><p class="label"><span class="k ag"></span>AG escalar</p><p style="margin-top:10px"><b>mais equilíbrio, com metade das lutas</b></p><p class="small muted">além da ponta da fronteira em 19 de 20</p></div>
+      <p class="take" style="margin-top:auto">mutuamente não dominados em <b>18 de 20 sementes</b></p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Cada linha cinza é a fronteira final de uma execução do NSGA-II; azul, o AG escalar; laranja, o scalar_optimum; X, o controle sem o termo; estrela, o canônico.</li>
+    <li>Teste pareado contra o scalar_optimum: as 6 métricas significativas, todas com efeito grande (p corrigido ≤ 0,0027). O AG vence o equilíbrio (0,036 contra 0,076; 0 contra 3 counters); o NSGA-II, a identidade (desvio 0,14 contra 0,25; τ 0,54 contra 0,28).</li>
+    <li>O NSGA-II deixa 2,8 counters por elenco e nenhum elenco equilibrado; o AG fica além da ponta de equilíbrio da fronteira em 19 de 20, e faz isso com metade das lutas.</li>
+    <li>Por semente, os dois são mutuamente não dominados em 18 de 20. Mas não ser dominado é diferente de ser ótimo…</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 22 · QP3 longe do próprio ótimo ================= -->
+<section class="slide" data-id="22" data-section="res" data-kicker="QP3 · Compromisso" data-t="45" data-keep="sem o 22 e o 23 o híbrido aparece sem motivo">
+  <h2>Mas o AG escalar não chega ao ótimo da própria função</h2>
+  <div class="body" style="display:grid;grid-template-columns:700px 1fr;column-gap:80px">
+    <figure class="fig"><img src="figs/otimo.png" alt="Soma desequilíbrio mais desvio por semente" style="height:600px"></figure>
+    <div style="display:flex;flex-direction:column">
+      <p class="num l">20/20</p>
+      <p style="margin-top:16px;font-size:28px;line-height:1.32"><b>sementes em que a fronteira do NSGA-II tem um ponto melhor na soma que o próprio AG minimiza</b></p>
+      <p class="ink2" style="margin-top:16px">18 de 20 com os elencos reavaliados</p>
+      <p class="take" style="margin-top:auto">O AG termina num extremo do compromisso, <b>longe do próprio ótimo</b></p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Na soma desequilíbrio + desvio, que é exatamente a aptidão do AG escalar, a fronteira do NSGA-II tem um ponto melhor que o dele em 20 das 20 sementes (medianas 0,205 contra 0,266, no laço).</li>
+    <li>Como o laço favorece o AG, refiz com os elencos reavaliados: o scalar_optimum é melhor em 18 de 20.</li>
+    <li>O AG termina num extremo do compromisso, longe do ponto que a própria função preferiria. Por quê?</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 23 · QP3 dois estágios ================= -->
+<section class="slide" data-id="23" data-section="res" data-kicker="QP3 · Compromisso" data-t="60" data-keep="sem o 22 e o 23 o híbrido aparece sem motivo">
+  <h2>Por quê? A soma escalar perde identidade em dois estágios</h2>
+  <div class="body" style="display:grid;grid-template-columns:880px 1fr;column-gap:64px">
+    <figure class="fig"><img src="figs/mecanismo.png" alt="Desequilíbrio e desvio ao longo das gerações, semente 42" style="width:880px"></figure>
+    <div style="display:flex;flex-direction:column;justify-content:space-between">
+      <div class="ruled">
+        <p class="h3"><span class="bad" style="margin-right:14px">1</span>No início</p>
+        <p class="ink2" style="margin-top:12px">as grandes diferenças de equilíbrio dominam a soma: o canônico sai na geração 3</p>
+      </div>
+      <div class="ruled">
+        <p class="h3"><span class="muted" style="margin-right:14px">2</span>Depois do equilíbrio</p>
+        <p class="ink2" style="margin-top:12px">o ruído do desequilíbrio é ~60× o ganho de identidade por geração: <b>a seleção premia sorte</b></p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Réplica instrumentada da execução de semente 42, que registra o desvio de toda a população a cada geração.</li>
+    <li>Estágio 1, sem ruído envolvido: no início as diferenças de equilíbrio são grandes e a soma privilegia esse termo. O canônico e os vizinhos, desequilibrados, perdem; o canônico sai na geração 3, e o menor desvio da população sobe a 0,17 na geração 7 e 0,24 na 20, num aglomerado de 0,045.</li>
+    <li>Estágio 2, depois da convergência (~geração 30): o desvio é exato, o desequilíbrio é amostrado, e o ruído dele é ~60× o ganho de identidade por geração. É a aptidão ruidosa do referencial: a seleção premia sorte e a identidade perdida quase não volta.</li>
+    <li>Duas observações a favor: a degradação laço → reavaliação acompanha o peso do termo ruidoso (2,33 sem o termo, 1,80 no AG, 1,25 no NSGA-II), e a confirmação recusou 71% dos equilíbrios.</li>
+    <li>Se a explicação vale, proteger a identidade no início deveria ajudar: é o híbrido.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 24 · QP3 híbrido ================= -->
+<section class="slide" data-id="24" data-section="res" data-kicker="QP3 · Compromisso" data-t="55">
+  <h2>O híbrido une a identidade do NSGA-II ao equilíbrio do AG</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <table class="tbl hyb">
+      <thead><tr><th style="width:34%"></th><th class="c" style="font-size:20px;text-transform:none;letter-spacing:0"><span class="k ag"></span>AG escalar</th><th class="c hl" style="font-size:20px;text-transform:none;letter-spacing:0"><span class="k hib"></span>Híbrido</th><th class="c" style="font-size:20px;text-transform:none;letter-spacing:0"><span class="k nsga"></span>NSGA-II</th></tr></thead>
+      <tbody>
+        <tr><td><b>Elencos equilibrados</b><br><span class="xs muted">de 20</span></td><td class="c v">16</td><td class="c v hl">16</td><td class="c v">0</td></tr>
+        <tr><td><b>Counters por elenco</b><br><span class="xs muted">média</span></td><td class="c v">0,20</td><td class="c v hl">0,25</td><td class="c v">2,80</td></tr>
+        <tr><td><b>Desvio do canônico</b><br><span class="xs muted">menor = mais fiel</span></td><td class="c v">0,25</td><td class="c v hl">0,17</td><td class="c v">0,14</td></tr>
+        <tr><td><b>Concordância τ</b><br><span class="xs muted">canônico = 1</span></td><td class="c v">0,28</td><td class="c v hl">0,52</td><td class="c v">0,54</td></tr>
+        <tr><td><b>Convergência</b><br><span class="xs muted">geração média</span></td><td class="c v">31</td><td class="c v hl">98</td><td class="c v muted">—</td></tr>
+      </tbody>
+    </table>
+    <p class="xs muted" style="margin-top:auto">Mesmas gerações (o híbrido faz 1,5× as lutas do AG) · identidade: p corrigido ≤ 0,0058 · equilíbrio: sem diferença (p = 1,00)</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Na fase de Pareto, o elenco de menor desvio nunca é dominado, então nunca é descartado (a multiobjetivização de Knowles); a fase escalar recebe uma população de desvio baixo.</li>
+    <li>Contra o AG escalar: equilíbrio igual (Â12 de 0,51 e 0,49, p corrigido 1,00; 16 de 20 equilibrados nos dois); identidade melhor nas 4 métricas, efeito grande, p corrigido ≤ 0,0058. A concordância quase dobra: 0,28 → 0,52.</li>
+    <li>Chega perto da identidade do NSGA-II (desvio 0,17 contra 0,14) sem os counters dele (0,25 contra 2,80). E termina perto do ótimo da própria função: a fronteira só é melhor em 3 de 20 sementes.</li>
+    <li>O preço é a velocidade: converge na geração 98 contra 31 (a fase escalar, depois de iniciada, leva ~23 gerações).</li>
+    <li>E o custo: o híbrido faz 1,5× as lutas. A comparação justa é o próximo slide.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 25 · QP3 mesmo custo ================= -->
+<section class="slide" data-id="25" data-section="res" data-kicker="QP3 · Compromisso" data-t="60" data-keep="responde à primeira objeção ao híbrido">
+  <h2>Com o mesmo custo, as vantagens de identidade se mantêm</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <figure class="fig"><img src="figs/mesmo_custo.png" alt="Concordância e elencos equilibrados por milhões de lutas" style="width:1300px;margin:0 auto"></figure>
+    <p class="take" style="margin-top:auto">O que separa os braços é <b>o modo de usar as avaliações</b>, não a quantidade</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Faixas cinza = mesmo custo. NSGA-II com 75 gerações faz as mesmas 45.300 avaliações do AG: as 6 diferenças continuam significativas; τ 0,53 contra 0,28, e continua desequilibrado (2,5 counters, 3 de 20 equilibrados).</li>
+    <li>AG escalar com 226 gerações faz as 68.100 avaliações do híbrido. As 76 gerações a mais quase não mudam nada: τ 0,28 → 0,31, desvio 0,247 → 0,236, 18 de 20 equilibrados.</li>
+    <li>Híbrido contra esse AG: equilíbrio não se separa (p corrigido ≥ 0,63); identidade melhor nas 4 métricas, efeito grande, p corrigido ≤ 0,0042.</li>
+    <li>As 76 gerações que não devolvem identidade são evidência independente do segundo estágio.</li>
+    <li>As lutas dos pares diferem menos de 0,4%, sempre contra o algoritmo cuja vantagem se testa.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 26 · Ciclo ================= -->
+<section class="slide" data-id="26" data-section="res" data-kicker="Ciclo de vantagens" data-t="55">
+  <h2>O ciclo proposto não existia nem no ponto de partida</h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;column-gap:80px;row-gap:30px">
+    <div class="ruled" style="display:flex;flex-direction:column;--lw:170px">
+      <p class="label">Canônico: uma hierarquia</p>
+      <p class="xs muted" style="margin-top:4px">taxa de vitória global</p>
+      <div class="refbars" style="margin-top:20px">
+        <div class="hbar small"><span>Rushdown</span><span class="track"><span class="fill" style="width:100%;background:#8c8c89"></span></span><span class="v">100%</span></div>
+        <div class="hbar small"><span>Grappler</span><span class="track"><span class="fill" style="width:59%;background:#8c8c89"></span></span><span class="v">59%</span></div>
+        <div class="hbar small"><span>Combo Master</span><span class="track"><span class="fill" style="width:50%;background:#8c8c89"></span></span><span class="v">50%</span></div>
+        <div class="hbar small"><span>Zoner</span><span class="track"><span class="fill" style="width:41%;background:#8c8c89"></span></span><span class="v">41%</span></div>
+        <div class="hbar small"><span>Turtle</span><span class="track"><span class="fill" style="width:0"></span></span><span class="v">0%</span></div>
+      </div>
+      <p class="small" style="margin-top:30px"><b>6 de 10</b> arestas do ciclo · <b>1</b> tríade circular de 5</p>
+    </div>
+    <div class="ruled" style="display:flex;flex-direction:column">
+      <p class="label"><span class="k ag"></span>Elencos do AG escalar</p>
+      <div style="display:grid;grid-template-columns:230px 1fr;column-gap:20px;align-items:center;margin-top:20px">
+        <p class="num m">56,5%</p><p class="small">das arestas decididas seguem o ciclo proposto</p>
+      </div>
+      <p class="small muted" style="margin-top:6px">acaso: 50% · p = 0,091</p>
+      <div class="thin" style="display:grid;grid-template-columns:230px 1fr;column-gap:20px;align-items:center;margin-top:20px">
+        <p class="num m">3,7</p><p class="small">tríades circulares de 5 (sorteados: 0,4)</p>
+      </div>
+      <p class="small muted" style="margin-top:30px">Grappler contra Turtle: 100% no canônico, 52% no AG</p>
+    </div>
+    <p class="take" style="grid-column:1 / span 2"><b>Ciclos, sim; o ciclo proposto, não.</b> A aptidão nunca viu a direção das vantagens</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Teste com 16.000 lutas por par, contando só arestas decididas (margem acima de 2σ); com 200 lutas, até os espelhos pareciam manter o ciclo.</li>
+    <li>O canônico realiza só 6 das 10 arestas, e as 4 que quebra são inversões completas (o Grappler vence o Rushdown em 0,6%): Rushdown no topo, Turtle na base, 1 tríade circular. Uma hierarquia.</li>
+    <li>Duas explicações: a calibração exigiu desequilíbrio, não um ciclo; e o modelo omite as mecânicas de várias vantagens clássicas (janelas de punição, combos), então a vantagem vira taxa de dano.</li>
+    <li>Os elencos do AG são muito não transitivos (3,7 tríades, contra 0,4 dos sorteados), o que o termo global favorece; mas na direção proposta são 56,5% das arestas, sem diferença do acaso (p = 0,091).</li>
+    <li>É o esperado de uma aptidão cega à direção e reforça que o ciclo não foi codificado: a busca não foi recompensada nem por produzi-lo nem por destruí-lo.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 27 · Três respostas ================= -->
+<section class="slide" data-id="27" data-section="conc" data-t="45">
+  <h2>Sim: é possível equilibrar sem destruir as identidades</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <div class="answers">
+      <div><p class="label">QP1 · Equilíbrio</p><p><b>Sim.</b> Converge em 20 de 20 execuções, perto da simetria, e replica fora do laço; sensível a 2 de 8 regras.</p></div>
+      <div><p class="label">QP2 · Identidade</p><p><b>Em parte, e graças ao termo.</b> Sem ele, cai ao nível do acaso; a política é o que mais se perde.</p></div>
+      <div><p class="label">QP3 · Compromisso</p><p><b>Real, mas menor do que o AG escalar sugere.</b> O híbrido recupera identidade sem custo de equilíbrio, também com o mesmo custo.</p></div>
+    </div>
+    <p class="take" style="margin-top:auto;font-size:30px">Preservar identidade exige <b>pressão explícita por identidade</b> e uma busca que <b>mantenha a diversidade sob avaliação ruidosa</b></p>
+  </div>
+  <aside class="notes"><ul>
+    <li>QP1: sim. Converge em todas as execuções, perto da simetria, e replica fora do laço; sensível a 2 de 8 regras.</li>
+    <li>QP2: em parte, e graças ao termo. Sem ele, a identidade cai ao nível do acaso sem ganho de equilíbrio; com ele, a política é o que mais se perde.</li>
+    <li>QP3: o compromisso é real, mas menor do que o AG escalar sugere. O híbrido recupera identidade sem custo de equilíbrio, inclusive contra um AG com o mesmo número de avaliações.</li>
+    <li>Resposta geral: é possível equilibrar sem destruir as identidades, desde que haja pressão explícita por identidade e uma busca que mantenha a diversidade sob avaliação ruidosa.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 28 · Contribuições ================= -->
+<section class="slide" data-id="28" data-section="conc" data-t="45" data-cut="5|Leia só os cinco títulos (~25 s).">
+  <h2>Cinco contribuições, da formulação à medição</h2>
+  <div class="body">
+    <ol class="contrib">
+      <li><span class="cn">1</span><span class="ct">Formulação não circular</span><span class="cd">a premissa entra na aptidão; a resposta é só medida</span></li>
+      <li><span class="cn">2</span><span class="ct">Evidência controlada</span><span class="cd">a identidade preservada se deve ao termo de identidade</span></li>
+      <li><span class="cn">3</span><span class="ct">Uma falha da seleção escalar</span><span class="cd">sob ruído, longe do próprio ótimo; o híbrido a contorna com o mesmo custo</span></li>
+      <li><span class="cn">4</span><span class="ct">A perda localizada na política</span><span class="cd">decidida pelo passo de mutação, não pela relevância do gene</span></li>
+      <li><span class="cn">5</span><span class="ct">Lições de método</span><span class="cd">piso medido, resolução à altura da margem, cada número rastreável</span></li>
+    </ol>
+  </div>
+  <aside class="notes"><ul>
+    <li>1. Formulação não circular: separa premissa de resposta; a identidade estrutural entra como penalidade que pode perder, e a funcional é medida por métricas que a busca não vê.</li>
+    <li>2. Evidência controlada: o contrafactual sem o termo mostra que a identidade preservada se deve a ele, sem custo mensurável de equilíbrio.</li>
+    <li>3. Uma falha da seleção escalar sob ruído, em dois estágios; o compromisso que ela mostra é um limite superior do custo da identidade, e o híbrido recupera boa parte com o mesmo custo.</li>
+    <li>4. A perda de identidade localizada na política, decidida pelo passo de mutação somado ao ruído, e não pela relevância do parâmetro.</li>
+    <li>5. Lições de método: piso medido para cada métrica, resolução à altura da margem e cada número rastreável até o artefato que o produziu.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 29 · Limites ================= -->
+<section class="slide" data-id="29" data-section="conc" data-t="40">
+  <h2>O modelo ainda é simples; os próximos passos saem dos achados</h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;column-gap:80px">
+    <div class="ruled">
+      <p class="label">Limites</p>
+      <ul class="lines" style="margin-top:14px">
+        <li>Combate abstrato: sem animações, combos ou janelas de punição</li>
+        <li>O ciclo de vantagens proposto não se realiza nem no canônico, que é uma hierarquia</li>
+        <li>Política fixa: nenhum oponente tenta explorar o elenco evoluído</li>
+      </ul>
+    </div>
+    <div class="ruled">
+      <p class="label">Próximos passos</p>
+      <ul class="lines" style="margin-top:14px">
+        <li>Passo de mutação da política calibrado contra o ruído</li>
+        <li>Políticas que dependam do estado da luta</li>
+        <li>Oponentes que se adaptam ao elenco (coevolução)</li>
+        <li>Calibrar o híbrido no orçamento completo</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>O modelo ainda é simples: combate abstrato, sem animações, combos ou janelas de punição; o ciclo não se realiza nem no canônico.</li>
+    <li>O equilíbrio foi medido contra uma política fixa: nenhum oponente tenta explorar o elenco. É a objeção mais forte, e coevoluir oponentes é o teste natural.</li>
+    <li>Próximos passos saem dos achados: calibrar o passo da política contra o ruído, políticas que dependam do estado da luta, oponentes que coevoluem e calibrar o híbrido no orçamento completo.</li>
+    <li>O código é aberto e está no GitHub. Obrigado.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= 30 · Obrigado ================= -->
+<section class="slide cover" data-id="30" data-t="0">
+  <img class="logo-cover" src="figs/logo-ifes.png" alt="Ifes">
+  <div class="main">
+    <h1 style="font-size:84px;margin-top:0">Obrigado</h1>
+    <p class="lead ink2" style="margin-top:18px">Perguntas e comentários são bem-vindos</p>
+    <div style="display:flex;align-items:center;gap:40px;margin-top:64px">
+      <img src="figs/qr.png" alt="QR code do repositório" style="width:220px;height:220px;display:block">
+      <div class="ruled" style="padding-top:14px">
+        <p class="label">Código aberto</p>
+        <p style="margin-top:10px;font-size:30px">github.com/M-Gimenes/Simulation</p>
+      </div>
+    </div>
+  </div>
+  <p class="foot">Matheus Gimenes de Souza · Ifes Cachoeiro de Itapemirim</p>
+  <button class="btn" data-go="reservas" style="position:absolute;right:72px;bottom:56px">Reservas</button>
+  <aside class="notes"><ul>
+    <li>Sem fala. O QR code fica na tela durante a arguição.</li>
+    <li>Durante as perguntas: R (ou o botão “Reservas”) abre o índice; Backspace volta para onde você estava.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= Índice das reservas ================= -->
+<section class="slide" data-id="reservas" data-reserve="index">
+  <h2>Reservas</h2>
+  <div class="body" style="display:grid;grid-template-columns:repeat(3,1fr);column-gap:40px;align-content:start">
+    <div>
+      <div class="rgroup"><p class="label">Formulação e método</p>
+        <button class="rbtn" data-go="R1"><span class="rc">R1</span><span>Objetivos específicos</span></button>
+        <button class="rbtn" data-go="R2"><span class="rc">R2</span><span>Arquitetura em detalhe</span></button>
+        <button class="rbtn" data-go="R3"><span class="rc">R3</span><span>Combate em detalhe</span></button>
+        <button class="rbtn" data-go="R4"><span class="rc">R4</span><span>Perfis canônicos</span></button>
+        <button class="rbtn" data-go="R5"><span class="rc">R5</span><span>As duas penalidades</span></button>
+        <button class="rbtn" data-go="R6"><span class="rc">R6</span><span>Implementação e rastreabilidade</span></button>
+        <button class="rbtn" data-go="R7"><span class="rc">R7</span><span>Parâmetros e sustentação</span></button>
+      </div>
+    </div>
+    <div>
+      <div class="rgroup"><p class="label">QP1 · Equilíbrio</p>
+        <button class="rbtn" data-go="R8"><span class="rc">R8</span><span>Convergência: medianas</span></button>
+        <button class="rbtn" data-go="R9"><span class="rc">R9</span><span>Validação externa</span></button>
+      </div>
+      <div class="rgroup"><p class="label">QP2 · Identidade</p>
+        <button class="rbtn" data-go="R10"><span class="rc">R10</span><span>Modelos nulos</span></button>
+        <button class="rbtn" data-go="R11"><span class="rc">R11</span><span>As seis métricas por braço</span></button>
+        <button class="rbtn" data-go="R12"><span class="rc">R12</span><span>200 contra 1.000 lutas por par</span></button>
+        <button class="rbtn" data-go="R13"><span class="rc">R13</span><span>Sensibilidade dos genes</span></button>
+      </div>
+    </div>
+    <div>
+      <div class="rgroup"><p class="label">QP3 · Compromisso</p>
+        <button class="rbtn" data-go="R14"><span class="rc">R14</span><span>AG escalar × NSGA-II e híbrido</span></button>
+        <button class="rbtn" data-go="R15"><span class="rc">R15</span><span>Representantes da fronteira</span></button>
+        <button class="rbtn" data-go="R16"><span class="rc">R16</span><span>Custo de busca por braço</span></button>
+        <button class="rbtn" data-go="R17"><span class="rc">R17</span><span>Comparações com o mesmo custo</span></button>
+      </div>
+      <div class="rgroup"><p class="label">Ciclo de vantagens</p>
+        <button class="rbtn" data-go="R18"><span class="rc">R18</span><span>O ciclo em detalhe</span></button>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Clique na reserva da pergunta. Em cada reserva, “Índice” volta para cá e “Voltar” (ou Backspace) volta ao slide de onde você saiu.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R1 ================= -->
+<section class="slide" data-id="R1" data-reserve="R1">
+  <h2>Objetivos específicos</h2>
+  <div class="body" style="display:grid;grid-template-columns:repeat(5,1fr);column-gap:36px;align-content:start">
+    <div class="ruled"><p class="h3 muted">1</p><p class="small" style="margin-top:12px">modelar 5 arquétipos como vetores de atributos e pesos comportamentais</p></div>
+    <div class="ruled"><p class="h3 muted">2</p><p class="small" style="margin-top:12px">um simulador em que cada gene tem efeito mensurável e a política é a única fonte de aleatoriedade</p></div>
+    <div class="ruled"><p class="h3 muted">3</p><p class="small" style="margin-top:12px">uma aptidão com um termo de equilíbrio e um de identidade estrutural, sem codificar quem vence</p></div>
+    <div class="ruled"><p class="h3 muted">4</p><p class="small" style="margin-top:12px">AG escalar, NSGA-II e híbrido; toda vantagem do mais caro verificada com o mesmo custo</p></div>
+    <div class="ruled"><p class="h3 muted">5</p><p class="small" style="margin-top:12px">medir a identidade fora da busca, contra nulos e um controle, e validar o equilíbrio fora do laço</p></div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Os cinco objetivos específicos da monografia (Introdução), na ordem do trabalho: modelar, simular, formular a aptidão, comparar, medir fora da busca.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R2 ================= -->
+<section class="slide" data-id="R2" data-reserve="R2">
+  <h2>Arquitetura: a busca usa a simulação como caixa-preta</h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:space-between">
+    <div>
+    <div class="box" style="border-color:var(--ink2);display:flex;align-items:baseline;gap:22px;padding:10px 20px"><span class="label">Perfis canônicos</span><span class="small">premissa: os 11 genes de referência e os genes que definem cada arquétipo</span></div>
+    <div style="display:grid;grid-template-columns:1fr 52px 1fr 52px 1fr 52px 1fr;height:28px" class="xs muted">
+      <span style="padding:4px 0 0 20px">↓ semente (AG escalar)</span><span></span><span style="padding:4px 0 0 20px">↓ referência do desvio</span>
+    </div>
+    <div style="position:relative;height:286px">
+      <div style="display:grid;grid-template-columns:1fr 52px 1fr 52px 1fr 52px 1fr;height:236px">
+        <div class="box"><p class="label">População</p><p style="margin-top:8px;font-size:24px"><b>300 elencos</b></p><p class="xs ink2" style="margin-top:4px">5 personagens × 11 genes</p><p class="xs ink2" style="margin-top:4px">geração 0: o canônico e 299 sorteados</p></div>
+        <div class="arrow">→</div>
+        <div class="box"><p class="label">Avaliação</p><p class="small" style="margin-top:8px"><b>10 pares × 150 lutas</b></p><p class="xs ink2" style="margin-top:4px"><b>desequilíbrio</b>: das lutas, com ruído</p><p class="xs ink2"><b>desvio</b>: dos genes, exato</p><p class="xs muted" style="margin-top:4px">sorteios iguais na geração, novos a cada geração</p></div>
+        <div class="arrow">→</div>
+        <div class="box"><p class="label">Seleção</p><p class="small" style="margin-top:8px">elitismo de 10%</p><p class="small">torneio de 3</p><p class="xs ink2" style="margin-top:6px"><span class="k ag"></span>AG escalar: soma</p><p class="xs ink2"><span class="k nsga"></span>NSGA-II: dominância</p></div>
+        <div class="arrow">→</div>
+        <div class="box"><p class="label">Variação</p><p class="xs ink2" style="margin-top:8px">cruzamento: cada personagem vem inteiro de um pai</p><p class="xs ink2" style="margin-top:4px">mutação gaussiana em 5% dos genes</p><p class="xs" style="margin-top:4px"><b>passo: 10% da faixa; nos pesos, 2,5%</b></p></div>
+      </div>
+      <div class="loopline" style="left:162px;width:1132px;top:236px;height:36px"><span>laço evolutivo: 150 gerações</span></div>
+    </div>
+    </div>
+    <div style="display:grid;grid-template-columns:6fr 52px 7fr">
+      <div class="box"><p class="label">Saída</p><p class="small" style="margin-top:6px">melhor elenco (AG escalar, híbrido) ou fronteira de Pareto (NSGA-II)</p></div>
+      <div class="arrow">→</div>
+      <div class="box out"><p class="label muted">Medido depois, fora do laço</p><p class="small" style="margin-top:6px">validador, concordância τ, ciclo e validação externa: nada volta à busca</p></div>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Por que o cruzamento troca personagens inteiros? Para que capacidade e estratégia de um personagem sejam herdadas juntas: o Zoner do filho vem inteiro do pai A ou do pai B. O custo é que a recombinação dentro de um personagem fica só por conta da mutação.</li>
+    <li>Por que o NSGA-II reavalia os pais? Os sorteios mudam a cada geração; pais e filhos só se comparam nos mesmos sorteios. O AG escalar também reavalia a população a cada geração.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R3 ================= -->
+<section class="slide" data-id="R3" data-reserve="R3">
+  <h2>O modelo de combate, em detalhe</h2>
+  <div class="body">
+    <dl class="deflist">
+      <dt>Tempo</dt><dd>tick de 5 sub-ticks; campo de 100, distância inicial 50; 100% das lutas acabam em nocaute</dd>
+      <dt>Intenção</dt><dd>sorteada com chance proporcional aos 3 pesos e mantida por 5 sub-ticks; fora do alcance dos dois, avançar é imposto</dd>
+      <dt>Ataque</dt><dd>sai se a recarga terminou, o oponente está ao alcance e a postura não é GUARDA; dano fixo</dd>
+      <dt>Guarda</dt><dd>dano × 0,6 contra quem defende; o agarrão soma: 0,6 + agarrão (Grappler: 1,5×)</dd>
+      <dt>Recarga</dt><dd>intervalo e atordoamento convertidos em sub-ticks com resto acumulado: exatos na média</dd>
+      <dt>Desfecho</dt><dd>nocaute, tempo (maior fração de vida) ou empate, que vale meia vitória</dd>
+    </dl>
+  </div>
+  <aside class="notes"><ul>
+    <li>Dois canais: a postura é sorteada pelos pesos (única fonte de aleatoriedade); o ataque é uma regra de resolução.</li>
+    <li>O agarrão só age contra quem guarda: neutro em 0,40 (1,0×), Grappler em 0,90 (1,5×).</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R4 ================= -->
+<section class="slide" data-id="R4" data-reserve="R4">
+  <h2>Perfis canônicos: a premissa (genes definidores em negrito)</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <table class="tbl tight" style="font-size:21px">
+      <thead>
+        <tr><th></th><th class="grp" colspan="8">atributos</th><th class="grp" colspan="3">pesos</th></tr>
+        <tr><th>Arquétipo</th><th class="n">vida</th><th class="n">dano</th><th class="n">interv.</th><th class="n">alcance</th><th class="n">veloc.</th><th class="n">atord.</th><th class="n">repuls.</th><th class="n">agarrão</th><th class="n">frente</th><th class="n">recuar</th><th class="n">guarda</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="rowh">Zoner</td><td class="n">300</td><td class="n">20</td><td class="n">4</td><td class="n def">18</td><td class="n">2,5</td><td class="n">0,10</td><td class="n def">2,0</td><td class="n">0,05</td><td class="n">0,30</td><td class="n def">0,60</td><td class="n">0,20</td></tr>
+        <tr><td class="rowh">Rushdown</td><td class="n">320</td><td class="n">16</td><td class="n def">1</td><td class="n">10</td><td class="n def">5,0</td><td class="n">0,10</td><td class="n">1,0</td><td class="n">0,20</td><td class="n def">0,90</td><td class="n">0,05</td><td class="n">0,10</td></tr>
+        <tr><td class="rowh">Combo Master</td><td class="n">350</td><td class="n">18</td><td class="n">3</td><td class="n">10</td><td class="n">3,0</td><td class="n def">0,55</td><td class="n">0,5</td><td class="n">0,30</td><td class="n">0,70</td><td class="n">0,05</td><td class="n">0,20</td></tr>
+        <tr><td class="rowh">Grappler</td><td class="n">400</td><td class="n def">27</td><td class="n">4</td><td class="n">8</td><td class="n">2,0</td><td class="n">0,30</td><td class="n">0,5</td><td class="n def">0,90</td><td class="n">0,70</td><td class="n">0,10</td><td class="n">0,40</td></tr>
+        <tr><td class="rowh">Turtle</td><td class="n def">450</td><td class="n">15</td><td class="n def">5</td><td class="n">13</td><td class="n def">1,5</td><td class="n">0,20</td><td class="n">1,0</td><td class="n">0,15</td><td class="n">0,20</td><td class="n">0,40</td><td class="n def">0,70</td></tr>
+      </tbody>
+    </table>
+    <p class="xs muted" style="margin-top:auto">Limites: vida 250–450, dano 15–30, intervalo 1–5, alcance 5–20, velocidade 1–5, atordoamento 0–0,6, repulsão 0–3, agarrão 0–1, pesos 0–1. Canônico: 23/23 asserções.</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Os arquétipos têm base na literatura? Nomes e planos de jogo vêm da comunidade competitiva: o glossário da Infil (2021) descreve o zoner e o grappler como arquétipos, e o rushdown e o turtling como estilos. Não há taxonomia acadêmica consolidada.</li>
+    <li>O recorte de cinco e os valores canônicos são construção do autor e funcionam como premissa; o ciclo é hipótese, testada depois (slide 26, R18).</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R5 ================= -->
+<section class="slide" data-id="R5" data-reserve="R5">
+  <h2>As duas penalidades da aptidão</h2>
+  <div class="body">
+    <div class="formulas">
+      <p class="fh">Desequilíbrio</p>
+      <div><p class="fx"><i>P</i><sub>dom</sub> = 1,0 · global + 0,5 · counter + 0,5 · decisividade <span class="muted" style="font-weight:400">&nbsp;(de 0 a 2)</span></p>
+        <p>global: raiz da média dos quadrados, nos 5 personagens, de |<i>WR</i><sub>global</sub> − 0,5| / 0,5</p>
+        <p>counter: nos 10 pares, o excesso de |<i>WR</i><sub>par</sub> − 0,5| acima de 0,15 (faixa de 35% a 65%)</p>
+        <p>decisividade: nos 10 pares, <i>D</i> = média de |<i>s</i> − 0,5| por luta, penalizada fora de [0,02; 0,20]</p></div>
+      <p class="fh">Desvio</p>
+      <div><p class="fx"><i>P</i><sub>drift</sub> = média, nos 5 personagens, de √( Σ <i>w</i>·<i>d</i>² / Σ <i>w</i> )</p>
+        <p><i>d</i> = (gene − canônico) / amplitude do gene; <i>w</i> = 3 nos genes definidores, 1 nos demais</p></div>
+      <p class="fh">Aptidão</p>
+      <div><p class="fx"><span class="k ag"></span>AG escalar: <i>F</i> = −(1,0 · <i>P</i><sub>drift</sub> + 1,0 · <i>P</i><sub>dom</sub>) &nbsp;&nbsp;·&nbsp;&nbsp; <span class="k nsga"></span>NSGA-II: minimiza (<i>P</i><sub>dom</sub>, <i>P</i><sub>drift</sub>)</p>
+        <p>λ = 1: joelho da varredura (equilíbrio estável até 1,0; piora a partir de 2,0)</p></div>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>A identidade está na aptidão: o resultado não é circular? A aptidão contém o que cada arquétipo é (premissa), nunca quem deve vencer quem (resposta): os três termos do desequilíbrio usam só a distância a 50%.</li>
+    <li>O desvio é penalidade, não restrição, e perde boa parte das disputas: o AG escalar termina com 11 das 18 asserções sobre genes, contra 18 do canônico.</li>
+    <li>Por que λ = 1? Até 1, o desequilíbrio fica estável (0,041 a 0,044 com λ de 0,25, 0,5 e 1); acima, sobe para 0,183 (λ = 2) e 0,356 (λ = 4). Só a razão importa: o torneio depende só da ordem.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R6 ================= -->
+<section class="slide" data-id="R6" data-reserve="R6">
+  <h2>Implementação: combate compilado e cada número rastreável</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <div class="ruled" style="display:grid;grid-template-columns:repeat(3,1fr);padding-top:0">
+      <div class="stat"><p class="num m">~150×</p><p class="small ink2">combate compilado com Numba, contra Python puro</p></div>
+      <div class="stat"><p class="num m">68 mi</p><p class="small ink2">lutas por execução do AG escalar</p></div>
+      <div class="stat"><p class="num m">135 mi</p><p class="small ink2">lutas por execução do NSGA-II</p></div>
+    </div>
+    <p class="label" style="margin-top:34px">Organização do código</p>
+    <div style="display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr 44px 1fr;margin-top:12px">
+      <div class="box"><p style="font-size:22px"><b>src/engine</b></p><p class="xs ink2">combate, aptidão e os três algoritmos</p></div><div class="arrow">→</div>
+      <div class="box"><p style="font-size:22px"><b>src/experiments</b></p><p class="xs ink2">o protocolo, que grava os artefatos</p></div><div class="arrow">→</div>
+      <div class="box"><p style="font-size:22px"><b>results/</b></p><p class="xs ink2">artefatos JSON, cada um com carimbo</p></div><div class="arrow">→</div>
+      <div class="box"><p style="font-size:22px"><b>src/visualization</b></p><p class="xs ink2">figuras lidas dos artefatos</p></div>
+    </div>
+    <div class="thin" style="margin-top:56px;display:grid;grid-template-columns:1fr 1fr;column-gap:56px">
+      <p class="label" style="grid-column:1 / span 2;margin-bottom:10px">Reprodutibilidade</p>
+      <p class="small"><b>uma semente</b> fixa população, operadores e sorteios; cada luta é semeada pela posição, e o resultado não depende do número de processos</p>
+      <p class="small"><b>cada artefato</b> registra configuração, perfis canônicos e resumos do código: aviso ao carregar um desatualizado, recusa ao gravar a partir dele</p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Como garantir que os números são reprodutíveis? Toda execução é reprodutível pela semente. Cada arquivo de resultado registra a configuração e resumos do código do motor e da medição; carregar um desatualizado gera aviso, e gerar um novo a partir dele é recusado.</li>
+    <li>De onde vem o “150 vezes”? Medição do projeto (laço compilado com Numba contra o mesmo laço em Python puro), registrada em docs/reference/09-reproducibility.md. A monografia não cita esse número; diz só que o laço é compilado para código de máquina.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R7 ================= -->
+<section class="slide" data-id="R7" data-reserve="R7">
+  <h2>Parâmetros e o que sustenta cada valor</h2>
+  <div class="body">
+    <table class="tbl tight">
+      <thead><tr><th style="width:42%">Parâmetro</th><th style="width:20%">Valor</th><th>Sustentação</th></tr></thead>
+      <tbody>
+        <tr><td class="rowh">Lutas por par na busca</td><td>150</td><td>medido</td></tr>
+        <tr><td class="rowh">Razão λ<sub>drift</sub> / λ<sub>dom</sub></td><td>1</td><td>medido (joelho da varredura)</td></tr>
+        <tr><td class="rowh">Pesos do desequilíbrio</td><td>1 / 0,5 / 0,5</td><td>medido, projeto</td></tr>
+        <tr><td class="rowh">Tolerância de hard counter</td><td>0,15 (65%)</td><td>domínio (grade 6-4 / 7-3), medido</td></tr>
+        <tr><td class="rowh">Peso dos genes definidores</td><td>3</td><td>medido</td></tr>
+        <tr><td class="rowh">População × gerações</td><td>300 × 150</td><td>projeto (convergiu entre 13 e 56)</td></tr>
+        <tr><td class="rowh">Torneio / elitismo</td><td>3 / 10%</td><td>medido (nenhum braço os domina)</td></tr>
+        <tr><td class="rowh">Mutação: taxa; desvio atributos; pesos</td><td>0,05; 10%; 2,5%</td><td>projeto</td></tr>
+        <tr><td class="rowh">Persistência da intenção</td><td>5 sub-ticks</td><td>coerência, medido</td></tr>
+        <tr><td class="rowh">Divisão do híbrido</td><td>0,5; fronteira</td><td>projeto (desempate por simplicidade)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes"><ul>
+    <li>Por que 65%? Grade de matchups da comunidade (Infil, 2021): 6-4 é vantagem contra a qual o desfavorecido ainda vence; 7-3, uma com a qual o favorecido vence sem muito risco. 0,15 fica entre os dois e fora da grade: um 6-4 verdadeiro dispara em 10,6% das vezes, um 7-3 verdadeiro é pego em 90,9%.</li>
+    <li>A divisão do híbrido (metade e metade) é a melhor? Não foi medido: no orçamento reduzido nenhuma configuração passou no filtro de equilíbrio, e a escolha caiu no desempate por simplicidade (lá, preservou menos identidade que o AG: 0,255 contra 0,234). Calibrar é trabalho futuro.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R8 ================= -->
+<section class="slide" data-id="R8" data-reserve="R8">
+  <h2>Convergência: medianas das 20 execuções</h2>
+  <div class="body"><figure class="fig"><img src="figs/convergencia.png" alt="Convergência: medianas das 20 execuções" style="width:1440px;margin:0 auto"></figure></div>
+  <aside class="notes"><ul>
+    <li>Por que a convergência recusou tantos elencos? Das 70 vezes em que o melhor elenco pareceu equilibrado no laço, 50 não sobreviveram a sorteios inéditos: a busca se ajusta aos sorteios que viu.</li>
+    <li>Convergir é o primeiro sucesso confirmado de um teste repetido a cada geração, não um estado estável: 16 de 20 terminam equilibrados.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R9 ================= -->
+<section class="slide" data-id="R9" data-reserve="R9">
+  <h2>Validação externa dos elencos de semente 42</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <table class="tbl tight">
+      <thead><tr><th style="width:32%">Condição</th><th class="n"><span class="k ag"></span>AG escalar</th><th class="n"><span class="k nsga"></span>NSGA-II s.o.</th><th class="n"><span class="k nsga"></span>NSGA-II joelho</th><th class="n">Canônico</th></tr></thead>
+      <tbody>
+        <tr><td class="rowh">Replicação (regras do treino)</td><td class="n">R &nbsp;0,033</td><td class="n st-f">F &nbsp;0,051</td><td class="n st-f">F &nbsp;0,400</td><td class="n st-f">F &nbsp;1,277</td></tr>
+        <tr><td class="rowh">Distância inicial 40</td><td class="n">R &nbsp;0,025</td><td class="n st-f">F &nbsp;0,068</td><td class="n st-f">F &nbsp;0,394</td><td class="n st-f">F &nbsp;1,277</td></tr>
+        <tr><td class="rowh">Distância inicial 60</td><td class="n">R &nbsp;0,040</td><td class="n st-f">F &nbsp;0,045</td><td class="n st-f">F &nbsp;0,396</td><td class="n st-f">F &nbsp;1,278</td></tr>
+        <tr><td class="rowh">Campo 80</td><td class="n st-f">F &nbsp;0,087</td><td class="n st-f">F &nbsp;0,143</td><td class="n st-f">F &nbsp;0,470</td><td class="n st-f">F &nbsp;1,297</td></tr>
+        <tr><td class="rowh">Campo 120</td><td class="n">R &nbsp;0,033</td><td class="n st-f">F &nbsp;0,160</td><td class="n st-f">F &nbsp;0,407</td><td class="n st-f">F &nbsp;1,272</td></tr>
+        <tr><td class="rowh">Persistência 4</td><td class="n st-i">I &nbsp;0,110</td><td class="n st-f">F &nbsp;0,273</td><td class="n st-f">F &nbsp;0,440</td><td class="n st-f">F &nbsp;1,283</td></tr>
+        <tr><td class="rowh">Persistência 6</td><td class="n st-f">F &nbsp;0,153</td><td class="n st-f">F &nbsp;0,230</td><td class="n st-f">F &nbsp;0,441</td><td class="n st-f">F &nbsp;1,271</td></tr>
+        <tr><td class="rowh">Guarda 0,55</td><td class="n st-i">I &nbsp;0,075</td><td class="n st-f">F &nbsp;0,108</td><td class="n st-f">F &nbsp;0,397</td><td class="n st-f">F &nbsp;1,277</td></tr>
+        <tr><td class="rowh">Guarda 0,65</td><td class="n">R &nbsp;0,061</td><td class="n st-f">F &nbsp;0,063</td><td class="n st-f">F &nbsp;0,444</td><td class="n st-f">F &nbsp;1,278</td></tr>
+      </tbody>
+    </table>
+    <p class="xs muted" style="margin-top:auto">R robusto, I inconclusivo, F frágil (IC de Wilson 95% contra a faixa); o número é o desequilíbrio na condição.</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>10 sementes inéditas, 5.000 lutas por par por condição; cada taxa classificada pelo IC de Wilson de 95% contra a faixa.</li>
+    <li>Frágeis do AG: campo 80 (Zoner vence Turtle em 68,8%) e persistência 6 (Combo Master vence Turtle em 69,4%). Leitura: equilíbrio ajustado à escala de tempo da política.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R10 ================= -->
+<section class="slide" data-id="R10" data-reserve="R10">
+  <h2>Modelos nulos: o piso de cada métrica</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <table class="tbl">
+      <thead><tr><th style="width:30%">Elenco</th><th class="n">Deseq.</th><th class="n">Desvio</th><th class="n">Genes</th><th class="n">Comport.</th><th class="n">τ</th><th class="n">Difer.</th></tr></thead>
+      <tbody>
+        <tr><td class="rowh">Canônico</td><td class="n">1,28</td><td class="n">0</td><td class="n">18</td><td class="n">5</td><td class="n">1</td><td class="n">1,35</td></tr>
+        <tr><td class="rowh">Espelhos (média de 5)</td><td class="n">0,033</td><td class="n">0,377</td><td class="n">2,6</td><td class="n">0,6</td><td class="n">−0,18</td><td class="n">0</td></tr>
+        <tr><td class="rowh">Aleatórios (média de 30)</td><td class="n">1,33</td><td class="n">0,415</td><td class="n">5,4</td><td class="n">1,0</td><td class="n">−0,02</td><td class="n">1,20</td></tr>
+        <tr><td class="rowh">Aleatórios (melhor)</td><td class="n">1,05</td><td class="n">0,327</td><td class="n">9</td><td class="n">3</td><td class="n">0,32</td><td class="n muted">—</td></tr>
+      </tbody>
+    </table>
+    <p class="small ink2" style="margin-top:auto">O espelho é a solução trivial do equilíbrio. Termo global dos espelhos: 0,014 (ruído puro); AG escalar: 0,032, perto da simetria sem alcançá-la.</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Nenhuma métrica de identidade tem piso zero: 35 nulos (5 espelhos, 30 sorteados). Os nulos não são controle do método (não são otimizados); o controle é o λ = 0.</li>
+    <li>Diferenciação não serve como evidência: elencos sorteados são dispersos sem ter identidade.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R11 ================= -->
+<section class="slide" data-id="R11" data-reserve="R11">
+  <h2>As seis métricas da família de testes, por braço</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <figure class="fig"><img src="figs/metricas.png" alt="As seis métricas por braço" style="width:1400px;margin:0 auto"><figcaption>Pontos: execuções; barra: mediana; tracejado: espelhos em desequilíbrio, elencos sorteados nas métricas de identidade</figcaption></figure>
+  </div>
+  <aside class="notes"><ul>
+    <li>Família fixa de 7 métricas; personagens em banda é constante (5/5 em todos os braços) e sai da família, que fica com 6.</li>
+    <li>Por que o teste é pareado? A mesma semente fixa população inicial, operadores e sorteios nos dois braços: a execução i de um e a i do outro formam um bloco. Mann-Whitney dá as mesmas conclusões. n = 20: 85,9% de poder para Â12 = 0,80, contra 44,4% com 10.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R12 ================= -->
+<section class="slide" data-id="R12" data-reserve="R12">
+  <h2>Uma régua grosseira gerou uma diferença que não se sustentou</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:80px">
+      <div class="ruled">
+        <p class="h3">200 lutas por par</p>
+        <p style="margin-top:22px"><span class="num m">0,0399</span> <span class="small muted"><span class="k ag"></span>AG escalar</span></p>
+        <p style="margin-top:12px"><span class="num m">0,0534</span> <span class="small muted"><span class="k ctrl"></span>sem o termo</span></p>
+        <p class="small" style="margin-top:20px"><b>p Holm = 0,038</b></p>
+      </div>
+      <div class="ruled">
+        <p class="h3">1.000 lutas por par</p>
+        <p style="margin-top:22px"><span class="num m">0,0355</span> <span class="small muted"><span class="k ag"></span>AG escalar</span></p>
+        <p style="margin-top:12px"><span class="num m">0,0432</span> <span class="small muted"><span class="k ctrl"></span>sem o termo</span></p>
+        <p class="small" style="margin-top:20px"><b>p Holm = 0,059</b></p>
+      </div>
+    </div>
+    <p class="ink2" style="margin-top:auto">Os mesmos elencos, idênticos gene a gene, e o mesmo efeito (Â<sub>12</sub> = 0,30). O erro de medição a 200 lutas era da ordem da diferença entre os braços. Sobreviveu a afirmação mais estreita: <b>a identidade não custou equilíbrio mensurável</b>.</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Identidade e equilíbrio são antagônicos? No peso adotado, não de forma mensurável: tirar o termo não melhora o equilíbrio significativamente (0,043 contra 0,036, p de Holm 0,059). A frase defensável é “a identidade não custou equilíbrio mensurável”, não “a identidade melhora o equilíbrio”.</li>
+    <li>Por que 150 lutas por par? Para a busca, o desvio-padrão binomial perto de 50% é ~4 pontos, pequeno diante da tolerância de 15. Para medir, 150 é grosseiro: o desequilíbrio de um mesmo elenco varia 0,017 entre sorteios a 150 lutas e 0,006 a 1.000, e a régua grosseira puxa o valor para cima.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R13 ================= -->
+<section class="slide" data-id="R13" data-reserve="R13">
+  <h2>Sensibilidade: o quanto cada gene move a taxa de vitória</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <figure class="fig"><img src="figs/sensibilidade.png" alt="Sensibilidade por gene" style="height:560px;margin:0 auto"><figcaption style="text-align:center">janela de 2 desvios de mutação; elenco do AG escalar, semente 42</figcaption></figure>
+  </div>
+  <aside class="notes"><ul>
+    <li>Por que a mutação dos pesos é 4× menor? Para dar inércia à estratégia. O custo: nesse passo, cada mutação de política fica no nível do ruído (piso 3,5). Com o mesmo passo relativo dos atributos, os pesos movem a taxa de vitória em 12 a 17 pontos, acima do atordoamento (10,4).</li>
+    <li>O alcance move 30,8 pontos, no topo.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R14 ================= -->
+<section class="slide" data-id="R14" data-reserve="R14">
+  <h2>AG escalar contra NSGA-II e híbrido</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <table class="tbl tight">
+      <thead>
+        <tr><th></th><th class="n"></th><th class="grp" colspan="3"><span class="k nsga"></span>NSGA-II (scalar_optimum)</th><th class="grp" colspan="3"><span class="k hib"></span>Híbrido</th></tr>
+        <tr><th>Métrica</th><th class="n"><span class="k ag"></span>AG</th><th class="n">mediana</th><th class="n">p Holm</th><th class="n">Â<sub>12</sub></th><th class="n">mediana</th><th class="n">p Holm</th><th class="n">Â<sub>12</sub></th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="rowh">Desequilíbrio</td><td class="n">0,0355</td><td class="n">0,0759</td><td class="n">&lt; 0,001</td><td class="n">0,07</td><td class="n">0,0287</td><td class="n">1,00</td><td class="n">0,51</td></tr>
+        <tr><td class="rowh">Hard counters</td><td class="n">0</td><td class="n">3</td><td class="n">&lt; 0,001</td><td class="n">0,03</td><td class="n">0</td><td class="n">1,00</td><td class="n">0,49</td></tr>
+        <tr><td class="rowh">Desvio</td><td class="n">0,2473</td><td class="n">0,1445</td><td class="n">&lt; 0,001</td><td class="n">1,00</td><td class="n">0,1663</td><td class="n">&lt; 0,001</td><td class="n">0,97</td></tr>
+        <tr><td class="rowh">Genes (de 18)</td><td class="n">11</td><td class="n">15</td><td class="n">&lt; 0,001</td><td class="n">0,05</td><td class="n">15</td><td class="n">0,0026</td><td class="n">0,12</td></tr>
+        <tr><td class="rowh">Comport. (de 5)</td><td class="n">3</td><td class="n">4</td><td class="n">0,0027</td><td class="n">0,24</td><td class="n">4</td><td class="n">0,0058</td><td class="n">0,24</td></tr>
+        <tr><td class="rowh">Concordância τ</td><td class="n">0,28</td><td class="n">0,54</td><td class="n">&lt; 0,001</td><td class="n">0,09</td><td class="n">0,52</td><td class="n">&lt; 0,001</td><td class="n">0,15</td></tr>
+      </tbody>
+    </table>
+    <p class="xs muted" style="margin-top:auto">Wilcoxon pareado (mesmas sementes 42–61). Contra o best_dominance do NSGA-II: as seis mantêm direção e significância. Personagens em banda: 5/5 em todos, sai da família.</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Por que o scalar_optimum? É o ponto da fronteira que minimiza a mesma função do AG escalar, escolhido antes da bateria. Contra o best_dominance, as seis diferenças mantêm direção e significância.</li>
+    <li>O AG começa com o canônico e o NSGA-II não: no NSGA-II o canônico (desvio zero) ficaria imortal na primeira frente. No AG, o controle sem semente só difere no desvio (0,270 contra 0,247) e não explica a diferença entre os algoritmos.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R15 ================= -->
+<section class="slide" data-id="R15" data-reserve="R15">
+  <h2>Representantes das fronteiras do NSGA-II</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <table class="tbl">
+      <thead><tr><th style="width:24%">Representante</th><th class="n">Deseq.</th><th class="n">Desvio</th><th class="n">Counters</th><th class="n">Equil.</th><th class="n">Genes</th><th class="n">Comport.</th><th class="n">τ</th></tr></thead>
+      <tbody>
+        <tr><td class="rowh">best_drift</td><td class="n">1,056</td><td class="n">0,059</td><td class="n">8,45</td><td class="n">0/20</td><td class="n">18</td><td class="n">5</td><td class="n">0,80</td></tr>
+        <tr><td class="rowh">knee_point</td><td class="n">0,405</td><td class="n">0,087</td><td class="n">6,85</td><td class="n">0/20</td><td class="n">17</td><td class="n">5</td><td class="n">0,70</td></tr>
+        <tr><td class="rowh">ideal_point</td><td class="n">0,396</td><td class="n">0,087</td><td class="n">7,25</td><td class="n">0/20</td><td class="n">17,5</td><td class="n">5</td><td class="n">0,71</td></tr>
+        <tr><td class="rowh">scalar_optimum</td><td class="n">0,076</td><td class="n">0,145</td><td class="n">2,80</td><td class="n">0/20</td><td class="n">15</td><td class="n">4</td><td class="n">0,54</td></tr>
+        <tr><td class="rowh">best_dominance</td><td class="n">0,055</td><td class="n">0,166</td><td class="n">2,05</td><td class="n">4/20</td><td class="n">15</td><td class="n">4</td><td class="n">0,51</td></tr>
+      </tbody>
+    </table>
+    <p class="small ink2" style="margin-top:auto">Hipervolume 0,395 ± 0,011 (referência 1,3; 0,4); 53 pontos por fronteira, em média. Na soma desequilíbrio + desvio, a fronteira tem ponto melhor que o AG em 20/20 sementes (no laço) e em 18/20 (reavaliado).</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Se o NSGA-II dá a fronteira inteira, por que não basta ele? Nenhuma das 20 execuções termina com um elenco equilibrado: 2,8 hard counters por elenco, em média. O joelho e o ponto ideal preservam quase toda a identidade (τ de 0,70 a 0,80), mas não são equilibrados em nenhuma execução.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R16 ================= -->
+<section class="slide" data-id="R16" data-reserve="R16">
+  <h2>Custo de busca por braço</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <table class="tbl">
+      <thead><tr><th style="width:34%">Braço</th><th class="n">Gerações</th><th class="n">Avaliações de elenco</th><th class="n">Lutas (milhões)</th><th class="n">Relação ao AG</th></tr></thead>
+      <tbody>
+        <tr><td class="rowh"><span class="k ag"></span>AG escalar</td><td class="n">150</td><td class="n">45.300</td><td class="n">68,19</td><td class="n">1,00</td></tr>
+        <tr><td class="rowh"><span class="k nsga"></span>NSGA-II</td><td class="n">150</td><td class="n">90.300</td><td class="n">135,45</td><td class="n">1,99</td></tr>
+        <tr><td class="rowh"><span class="k hib"></span>Híbrido</td><td class="n">75 + 75</td><td class="n">68.100</td><td class="n">102,28</td><td class="n">1,50</td></tr>
+        <tr><td class="rowh"><span class="k ag"></span>AG escalar de mesmo custo</td><td class="n">226</td><td class="n">68.100</td><td class="n">102,50</td><td class="n">1,50</td></tr>
+        <tr><td class="rowh"><span class="k nsga"></span>NSGA-II de mesmo custo</td><td class="n">75</td><td class="n">45.300</td><td class="n">67,95</td><td class="n">1,00</td></tr>
+      </tbody>
+    </table>
+    <p class="small ink2" style="margin-top:auto">O NSGA-II reavalia pais e filhos a cada geração, porque os sorteios mudam. Nos pares de mesmo custo, as lutas diferem menos de 0,4%, sempre em desfavor do algoritmo cuja vantagem se testa. <span class="muted">Fonte: results/cost/search_cost.json.</span></p>
+  </div>
+  <aside class="notes"><ul>
+    <li>O NSGA-II faz o dobro? Faz: 1,99× (135 contra 68 milhões por execução); o híbrido, 1,50×. Quando vence o braço mais barato, a diferença só reforça; quando vence o mais caro, refiz com o mesmo número de avaliações. Ravber et al. (2022): o critério de parada pode mudar a ordem entre algoritmos.</li>
+    <li>Por que igualar avaliações, e não lutas? A avaliação de um elenco é a unidade da busca (10 pares × 150 lutas); as lutas diferem só pelas reavaliações do melhor e pelas confirmações, no máximo 0,35% de uma execução.</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R17 ================= -->
+<section class="slide" data-id="R17" data-reserve="R17">
+  <h2>Comparações com o mesmo custo</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <table class="tbl tight" style="font-size:21px">
+      <thead>
+        <tr><th></th><th class="grp" colspan="4">45.300 avaliações</th><th class="grp" colspan="4">68.100 avaliações</th></tr>
+        <tr><th>Métrica</th><th class="n"><span class="k ag"></span>AG (150)</th><th class="n"><span class="k nsga"></span>NSGA-II (75)</th><th class="n">p Holm</th><th class="n">Â<sub>12</sub></th><th class="n"><span class="k ag"></span>AG (226)</th><th class="n"><span class="k hib"></span>Híbrido</th><th class="n">p Holm</th><th class="n">Â<sub>12</sub></th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="rowh">Desequilíbrio</td><td class="n">0,0355</td><td class="n">0,0729</td><td class="n">1,1·10<sup>−5</sup></td><td class="n">0,08</td><td class="n">0,0325</td><td class="n">0,0287</td><td class="n">0,81</td><td class="n">0,53</td></tr>
+        <tr><td class="rowh">Hard counters</td><td class="n">0</td><td class="n">2</td><td class="n">0,0023</td><td class="n">0,11</td><td class="n">0</td><td class="n">0</td><td class="n">0,63</td><td class="n">0,45</td></tr>
+        <tr><td class="rowh">Desvio</td><td class="n">0,2473</td><td class="n">0,1742</td><td class="n">1,1·10<sup>−5</sup></td><td class="n">0,95</td><td class="n">0,2362</td><td class="n">0,1663</td><td class="n">1,1·10<sup>−5</sup></td><td class="n">0,96</td></tr>
+        <tr><td class="rowh">Genes (de 18)</td><td class="n">11</td><td class="n">14</td><td class="n">0,0052</td><td class="n">0,19</td><td class="n">12</td><td class="n">15</td><td class="n">0,0041</td><td class="n">0,14</td></tr>
+        <tr><td class="rowh">Comport. (de 5)</td><td class="n">3</td><td class="n">3,5</td><td class="n">0,021</td><td class="n">0,29</td><td class="n">2</td><td class="n">4</td><td class="n">0,0042</td><td class="n">0,22</td></tr>
+        <tr><td class="rowh">Concordância τ</td><td class="n">0,28</td><td class="n">0,53</td><td class="n">0,0025</td><td class="n">0,15</td><td class="n">0,31</td><td class="n">0,52</td><td class="n">0,0010</td><td class="n">0,17</td></tr>
+      </tbody>
+    </table>
+    <p class="xs muted" style="margin-top:auto">Medianas; Wilcoxon pareado pelas avaliações (45.300 à esquerda, 68.100 à direita); Â<sub>12</sub>: probabilidade de o AG dar valor maior.</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Com mais gerações, o AG escalar não alcançaria o híbrido? Não: 76 gerações a mais quase não mudam a identidade (desvio 0,247 → 0,236; τ 0,28 → 0,31). O híbrido segue melhor nas quatro de identidade (p ≤ 0,0042), sem diferença de equilíbrio (p ≥ 0,63).</li>
+    <li>E o NSGA-II com metade das gerações? Mantém as seis diferenças; só a Camada 3 cai de grande para médio (Â12 = 0,29). Desvio 0,174 contra 0,145 com 150; continua desequilibrado (2,5 counters, 3 de 20 equilibrados).</li>
+  </ul></aside>
+</section>
+
+<!-- ================= R18 ================= -->
+<section class="slide" data-id="R18" data-reserve="R18">
+  <h2>O ciclo proposto não se realiza, nem no canônico</h2>
+  <div class="body" style="display:flex;flex-direction:column">
+    <table class="tbl">
+      <thead><tr><th style="width:26%">Grupo</th><th class="n">Arestas decididas (de 10)</th><th class="n">Mantidas, das decididas</th><th class="n">Tríades circulares (de 5)</th></tr></thead>
+      <tbody>
+        <tr><td class="rowh">Canônico</td><td class="n">10</td><td class="n">6/10 (60%)</td><td class="n">1,00</td></tr>
+        <tr><td class="rowh"><span class="k ag"></span>AG escalar (20)</td><td class="n">9,30</td><td class="n">105/186 (56,5%)</td><td class="n">3,71</td></tr>
+        <tr><td class="rowh"><span class="k nsga"></span>NSGA-II (20)</td><td class="n">9,85</td><td class="n">98/197 (49,7%)</td><td class="n">4,17</td></tr>
+        <tr><td class="rowh">Aleatórios (30)</td><td class="n">10,00</td><td class="n">149/300 (49,7%)</td><td class="n">0,40</td></tr>
+        <tr><td class="rowh">Espelhos (5)</td><td class="n">1,00</td><td class="n">3/5</td><td class="n">2,59</td></tr>
+      </tbody>
+    </table>
+    <p class="xs ink2" style="margin-top:auto">16.000 lutas por par; aresta decidida: |<i>WR</i> − 0,5| &gt; 2σ. AG escalar contra o acaso: p = 0,091 (binomial). O canônico quebra 4 arestas por inversão completa: Rushdown vence todos, Turtle perde para todos. Ciclo proposto: Rushdown &gt; Zoner, Combo Master; Zoner &gt; Grappler, Turtle; Grappler &gt; Rushdown, Turtle; Combo Master &gt; Grappler, Zoner; Turtle &gt; Rushdown, Combo Master.</p>
+  </div>
+  <aside class="notes"><ul>
+    <li>Por que o ciclo não aparece? Não havia ciclo a preservar: o canônico realiza 6 de 10 arestas, e as 4 que quebra são inversões completas. Num modelo com dano fixo, sem animações nem combos, a vantagem vira taxa de dano, o que tende a produzir hierarquias.</li>
+    <li>Os elencos evoluídos são não transitivos? Sim, 3,7 tríades contra 0,4 dos aleatórios; mas o termo global favorece isso (numa ordem estrita o primeiro fica acima de 50%), então não é evidência independente.</li>
+  </ul></aside>
+</section>
+
+</div>
+
+<div id="black" class="ui"></div>
+<div id="goto" class="ui"></div>
+<div id="toast" class="ui">S: notas e cronômetro · F: tela cheia · R: reservas · ?: atalhos</div>
+<div id="help" class="ui">
+  <div>
+    <h3>Atalhos</h3>
+    <dl>
+      <dt>→ · Espaço · PgDn</dt><dd>avançar</dd>
+      <dt>← · PgUp</dt><dd>voltar um slide</dd>
+      <dt>número + Enter</dt><dd>ir ao slide (1 a 30)</dd>
+      <dt>R</dt><dd>índice das reservas</dd>
+      <dt>Backspace</dt><dd>voltar ao slide de onde saiu</dd>
+      <dt>Home · End</dt><dd>capa · Obrigado</dd>
+      <dt>S</dt><dd>janela do apresentador: notas, próximo slide e cronômetro</dd>
+      <dt>F</dt><dd>tela cheia</dd>
+      <dt>B</dt><dd>tela preta</dd>
+      <dt>?</dt><dd>esta ajuda</dd>
+    </dl>
+  </div>
+</div>
+
+<style id="deck-css-2">
+/* componentes desenhados em HTML */
+.minibars { position: relative; height: 250px; margin-top: 18px; display: flex; align-items: flex-end; gap: 26px; padding-left: 8px; border-bottom: 1px solid #9c9c9a; }
+.minibars i { display: block; width: 70px; background: #c2c2bf; }
+.minibars i.hi { background: var(--ink); }
+.minibars .l50 { position: absolute; left: 0; right: 0; bottom: 122px; border-top: 2px dashed var(--muted); }
+.minibars .t50 { position: absolute; right: 0; bottom: 128px; font-size: 18px; font-weight: 600; color: var(--muted); }
+.loopline { position: absolute; border: 1.5px solid #8a8a88; border-top: 0; box-sizing: border-box; }
+.loopline::before { content: ""; position: absolute; left: -7.5px; top: -2px; border-left: 6.75px solid transparent; border-right: 6.75px solid transparent; border-bottom: 11px solid #8a8a88; }
+.loopline span { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); background: #fff; padding: 0 14px; font-size: 18px; color: var(--muted); }
+.stat { padding: 20px 28px 0 0; }
+.stat + .stat { border-left: 1px solid var(--rule); padding-left: 28px; }
+.stat .small { margin-top: 12px; }
+.wchart { position: relative; padding-bottom: 40px; }
+.wrow { display: grid; grid-template-columns: 140px 1fr; align-items: center; }
+.wrow + .wrow { margin-top: 26px; }
+.wl { font-size: 18px; font-weight: 600; letter-spacing: .08em; }
+.wb { display: flex; flex-direction: column; gap: 6px; }
+.wb > span { display: flex; align-items: center; gap: 12px; }
+.wb i { display: block; height: 24px; }
+.wb i.cur { background: #c2c2bf; }
+.wb i.att { background: #2b2b2b; }
+.wb b { font-size: 19px; font-weight: 600; position: relative; z-index: 1; background: #fff; padding: 0 4px; margin-left: -4px; }
+.vline { position: absolute; top: -6px; bottom: 30px; border-left: 2px dashed; }
+.vline em { position: absolute; bottom: -32px; left: -2px; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 17px; font-weight: 600; }
+.vline.noise { border-color: var(--bad); } .vline.noise em { color: var(--bad); }
+.vline.stun { border-color: #9c9c9a; border-left-style: dotted; } .vline.stun em { color: var(--muted); font-weight: 400; }
+.tbl.hyb td { padding: 14px 14px; font-size: 22px; }
+.tbl.hyb td.v { font-size: 36px; font-weight: 500; }
+.tbl.hyb .hl { background: var(--wash); }
+.answers > div { display: grid; grid-template-columns: 290px 1fr; column-gap: 30px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.answers > div:first-child { border-top: 2px solid var(--ink); }
+.contrib { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.contrib li { display: grid; grid-template-columns: 70px 520px 1fr; column-gap: 24px; align-items: baseline; padding: 19px 0; border-bottom: 1px solid var(--rule); }
+.contrib .cn { font-family: var(--serif); font-weight: 600; font-size: 34px; color: var(--faint); }
+.contrib .ct { font-size: 28px; font-weight: 600; }
+.contrib .cd { font-size: 23px; color: var(--ink2); }
+.deflist { display: grid; grid-template-columns: 220px 1fr; margin: 0; border-top: 2px solid var(--ink); }
+.deflist dt, .deflist dd { margin: 0; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.deflist dt { font-family: var(--serif); font-weight: 600; font-size: 28px; }
+.deflist dd { font-size: 25px; }
+.formulas { display: grid; grid-template-columns: 240px 1fr; border-top: 2px solid var(--ink); }
+.formulas > * { padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.formulas .fh { font-family: var(--serif); font-weight: 600; font-size: 28px; }
+.formulas p { font-size: 21px; color: var(--ink2); }
+.formulas p + p { margin-top: 6px; }
+.formulas .fx { font-size: 25px; color: var(--ink); font-weight: 500; margin-bottom: 10px; }
+svg text { font-family: var(--sans); }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  var SECTIONS = [["intro", "Introdução"], ["ref", "Referencial"], ["met", "Metodologia"], ["res", "Resultados"], ["conc", "Conclusão"]];
+  var deck = document.getElementById("deck");
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(":scope > .slide"));
+  var mainCount = slides.filter(function (s) { return /^\d+$/.test(s.dataset.id); }).length;
+  var cur = 0;
+  var backStack = [];
+
+  /* ---------- moldura de cada slide ---------- */
+  slides.forEach(function (s) {
+    if (s.classList.contains("cover")) return;
+    var top = document.createElement("header");
+    top.className = "top";
+    var logo = '<img class="logo" src="figs/logo-ifes.png" alt="Ifes">';
+    if (s.dataset.section) {
+      top.innerHTML = logo + '<nav class="sections">' + SECTIONS.map(function (p) {
+        return '<span' + (p[0] === s.dataset.section ? ' class="on"' : '') + '>' + p[1] + '</span>';
+      }).join("") + '</nav>';
+    } else {
+      var tag = s.dataset.reserve === "index" ? "Reservas" : "Reserva " + s.dataset.reserve;
+      var index = s.dataset.reserve === "index" ? "" : '<button class="btn" data-go="reservas">Índice</button>';
+      top.innerHTML = logo + '<div class="rctl"><span class="rtag">' + tag + '</span>' + index + '<button class="btn" data-action="back">Voltar</button></div>';
+    }
+    s.insertBefore(top, s.firstChild);
+    var kicker = document.createElement("div");
+    kicker.className = "kicker";
+    kicker.textContent = s.dataset.kicker || "";
+    s.insertBefore(kicker, top.nextSibling);
+    var no = document.createElement("div");
+    no.className = "pageno";
+    no.textContent = /^\d+$/.test(s.dataset.id) ? s.dataset.id + " / " + mainCount : (s.dataset.reserve === "index" ? "" : s.dataset.reserve);
+    s.appendChild(no);
+  });
+
+  /* ---------- grade de genes (5 personagens × 11 genes) ---------- */
+  deck.querySelectorAll(".genome").forEach(function (g) {
+    var html = "";
+    for (var r = 0; r < 5; r++) {
+      for (var c = 0; c < 11; c++) {
+        if (c === 8) html += '<i class="sp"></i>';
+        html += '<i class="' + (c < 8 ? "a" : "w") + '"></i>';
+      }
+    }
+    g.innerHTML = html;
+  });
+
+  /* ---------- ciclo proposto ---------- */
+  deck.querySelectorAll("svg.cycle").forEach(function (svg) {
+    var cx = 320, cy = 240, r = 185, hw = 84, hh = 36;
+    var nodes = {
+      rush: [-90, "Rushdown", "pressão"], combo: [-18, "Combo Master", "atordoamento"],
+      zoner: [54, "Zoner", "distância"], grap: [126, "Grappler", "agarrão"], turtle: [198, "Turtle", "defesa"]
+    };
+    var edges = [["rush", "zoner"], ["rush", "combo"], ["zoner", "grap"], ["zoner", "turtle"], ["grap", "rush"],
+                 ["grap", "turtle"], ["combo", "grap"], ["combo", "zoner"], ["turtle", "rush"], ["turtle", "combo"]];
+    var pos = {};
+    Object.keys(nodes).forEach(function (k) {
+      var a = nodes[k][0] * Math.PI / 180;
+      pos[k] = [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    });
+    var out = '<defs><marker id="cyc-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#3c3c3c"/></marker></defs>';
+    edges.forEach(function (e) {
+      var a = pos[e[0]], b = pos[e[1]];
+      var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+      var t = Math.min(ux ? hw / Math.abs(ux) : Infinity, uy ? hh / Math.abs(uy) : Infinity);
+      out += '<line x1="' + (a[0] + ux * t).toFixed(1) + '" y1="' + (a[1] + uy * t).toFixed(1) + '" x2="' + (b[0] - ux * t).toFixed(1) +
+             '" y2="' + (b[1] - uy * t).toFixed(1) + '" stroke="#8a8a88" stroke-width="1.6" marker-end="url(#cyc-head)"/>';
+    });
+    Object.keys(nodes).forEach(function (k) {
+      var p = pos[k];
+      out += '<rect x="' + (p[0] - 76) + '" y="' + (p[1] - 28) + '" width="152" height="56" fill="#fff" stroke="#3c3c3c" stroke-width="1.2"/>' +
+             '<text x="' + p[0] + '" y="' + (p[1] - 4) + '" text-anchor="middle" font-size="20" font-weight="600" fill="#151515">' + nodes[k][1] + '</text>' +
+             '<text x="' + p[0] + '" y="' + (p[1] + 19) + '" text-anchor="middle" font-size="16" fill="#6c6c6c">' + nodes[k][2] + '</text>';
+    });
+    svg.innerHTML = out;
+  });
+
+  /* ---------- escala ---------- */
+  function fit() {
+    var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    deck.style.transform = "translate(-50%, -50%) scale(" + s + ")";
+  }
+  window.addEventListener("resize", fit);
+  fit();
+
+  /* ---------- navegação ---------- */
+  function indexOf(id) { return slides.findIndex(function (s) { return s.dataset.id === id; }); }
+  function show(i) {
+    if (i < 0 || i >= slides.length) return;
+    slides[cur].classList.remove("active");
+    cur = i;
+    slides[cur].classList.add("active");
+    history.replaceState(null, "", "#" + slides[cur].dataset.id);
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    startTimerOnFirstMove();
+    presenterRender();
+  }
+  function jump(i) {
+    if (i < 0 || i === cur) return;
+    var k = backStack.indexOf(i);
+    if (k >= 0) backStack.length = k; else backStack.push(cur);
+    show(i);
+  }
+  function goBack() {
+    if (backStack.length) { show(backStack.pop()); return; }
+    show(slides[cur].dataset.reserve && slides[cur].dataset.reserve !== "index" ? indexOf("reservas") : indexOf(String(mainCount)));
+  }
+  function next() { show(cur + 1); }
+  function prev() { show(cur - 1); }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-go],[data-action]");
+    if (!t) return;
+    if (t.dataset.go) jump(indexOf(t.dataset.go));
+    else if (t.dataset.action === "back") goBack();
+  });
+
+  /* ---------- tela cheia, tela preta, ajuda ---------- */
+  function toggleFullscreen() {
+    var req = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    if (req && req.catch) req.catch(function () {});
+  }
+  var black = document.getElementById("black");
+  var help = document.getElementById("help");
+  var toast = document.getElementById("toast");
+  setTimeout(function () { toast.classList.add("off"); }, 5000);
+
+  /* ---------- teclado ---------- */
+  var typed = "";
+  var gotoBox = document.getElementById("goto");
+  function setTyped(v) { typed = v; gotoBox.textContent = "Ir para o slide " + v; gotoBox.style.display = v ? "block" : "none"; }
+
+  function onKey(e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var k = e.key;
+    if (/^[0-9]$/.test(k)) { setTyped(typed + k); e.preventDefault(); return; }
+    if (k === "Enter" && typed) { var i = indexOf(String(parseInt(typed, 10))); setTyped(""); if (i >= 0) jump(i); e.preventDefault(); return; }
+    if (typed) { setTyped(""); if (k === "Escape") return; }
+    if (help.classList.contains("on") && k !== "?") { help.classList.remove("on"); if (k === "Escape") return; }
+    switch (k) {
+      case "ArrowRight": case "ArrowDown": case "PageDown": case " ": case "Enter": case "n": case "N": next(); break;
+      case "ArrowLeft": case "ArrowUp": case "PageUp": case "p": case "P": prev(); break;
+      case "Backspace": if (backStack.length) goBack(); else prev(); break;
+      case "Home": backStack.length = 0; show(0); break;
+      case "End": backStack.length = 0; show(indexOf(String(mainCount))); break;
+      case "r": case "R": jump(indexOf("reservas")); break;
+      case "f": case "F": case "F5": toggleFullscreen(); break;
+      case "b": case "B": case ".": black.classList.toggle("on"); break;
+      case "s": case "S": openPresenter(); break;
+      case "?": case "h": case "H": help.classList.toggle("on"); break;
+      default: return;
+    }
+    e.preventDefault();
+  }
+  document.addEventListener("keydown", onKey);
+  window.addEventListener("hashchange", function () { var i = indexOf(location.hash.slice(1)); if (i >= 0 && i !== cur) show(i); });
+
+  /* ---------- cronômetro ---------- */
+  var timer = { start: 0, acc: 0, running: false };
+  var cumulative = {};
+  (function () {
+    var total = 0;
+    slides.forEach(function (s) {
+      if (!/^\d+$/.test(s.dataset.id)) return;
+      total += parseInt(s.dataset.t || "0", 10);
+      cumulative[s.dataset.id] = total;
+    });
+  })();
+  function elapsed() { return timer.acc + (timer.running ? Date.now() - timer.start : 0); }
+  function fmt(ms) { var t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
+  function startTimer() { if (!timer.running) { timer.start = Date.now(); timer.running = true; } }
+  function pauseTimer() { if (timer.running) { timer.acc += Date.now() - timer.start; timer.running = false; } }
+  function resetTimer() { timer.acc = 0; timer.running = false; }
+  function startTimerOnFirstMove() { if (!timer.running && timer.acc === 0 && cur > 0 && presenter && !presenter.closed) startTimer(); }
+
+  /* ---------- janela do apresentador ---------- */
+  var presenter = null;
+  var PRESENTER_CSS = [
+    "body{margin:0;height:100vh;overflow:hidden;background:#f3f3f1;color:#151515;font-family:'Plex Sans','Segoe UI',Arial,sans-serif}",
+    ".pw{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:auto auto minmax(0,1fr);gap:14px 22px;height:100vh;box-sizing:border-box;padding:16px 22px}",
+    ".bar{grid-column:1/3;display:flex;align-items:center;gap:22px;border-bottom:1px solid #d4d4d2;padding-bottom:12px}",
+    ".el{font-size:40px;font-weight:600;font-variant-numeric:tabular-nums;min-width:120px}",
+    ".pace{font-size:17px;color:#3c3c3c;line-height:1.35}.pace .late{color:#b3312f;font-weight:600}",
+    ".clock{margin-left:auto;font-size:17px;color:#6c6c6c}",
+    ".pbtn{font:inherit;font-size:15px;background:#fff;border:1px solid #b8b8b6;padding:6px 12px;cursor:pointer;border-radius:0}.pbtn:hover{border-color:#151515}",
+    ".pv{position:relative;overflow:hidden;background:#fff;outline:1px solid #c8c8c6}",
+    ".pv>.inner{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}",
+    ".pv .slide{display:flex!important}",
+    ".lab{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#6c6c6c;margin:0 0 6px}",
+    ".side{display:flex;flex-direction:column;gap:12px;min-width:0}",
+    ".nav{display:flex;flex-wrap:wrap;gap:8px}",
+    ".pnotes{grid-column:1/3;overflow:auto;font-size:21px;line-height:1.42;border-top:1px solid #d4d4d2;padding-top:10px}",
+    ".pnotes ul{margin:0;padding-left:22px}.pnotes li+li{margin-top:6px}",
+    ".flag{font-size:16px;color:#3c3c3c;border-left:3px solid #151515;padding:2px 0 2px 10px;margin-bottom:8px}"
+  ].join("\n");
+
+  function openPresenter() {
+    if (presenter && !presenter.closed) { presenter.focus(); return; }
+    presenter = window.open("", "deck-presenter", "width=1360,height=860");
+    if (!presenter) { toast.textContent = "O navegador bloqueou a janela de notas: permita pop-ups para este arquivo."; toast.classList.remove("off"); setTimeout(function () { toast.classList.add("off"); }, 6000); return; }
+    var d = presenter.document;
+    d.open();
+    d.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Apresentador</title><base href="' + location.href.split("#")[0] + '">' +
+      '<style>' + document.getElementById("deck-css").textContent + '</style>' +
+      '<style>' + document.getElementById("deck-css-2").textContent + '</style>' +
+      '<style>' + PRESENTER_CSS + '</style></head><body>' +
+      '<div class="pw">' +
+      '<div class="bar"><span class="el" id="el">0:00</span>' +
+      '<button class="pbtn" id="tgl">Iniciar</button><button class="pbtn" id="rst">Zerar</button>' +
+      '<div class="pace" id="pace"></div><div class="clock" id="clock"></div></div>' +
+      '<div><p class="lab" id="curlab">Atual</p><div class="pv" id="pcur"></div></div>' +
+      '<div class="side"><div><p class="lab">Próximo</p><div class="pv" id="pnext"></div></div>' +
+      '<div class="nav"><button class="pbtn" id="bprev">◀ Anterior</button><button class="pbtn" id="bnext">Próximo ▶</button>' +
+      '<button class="pbtn" id="bres">Reservas</button><button class="pbtn" id="bback">Voltar</button></div></div>' +
+      '<div class="pnotes" id="pnotes"></div></div></body></html>');
+    d.close();
+    d.addEventListener("keydown", onKey);
+    d.getElementById("tgl").onclick = function () { if (timer.running) pauseTimer(); else startTimer(); presenterTick(); };
+    d.getElementById("rst").onclick = function () { resetTimer(); presenterTick(); };
+    d.getElementById("bprev").onclick = prev;
+    d.getElementById("bnext").onclick = next;
+    d.getElementById("bres").onclick = function () { jump(indexOf("reservas")); };
+    d.getElementById("bback").onclick = goBack;
+    presenter.addEventListener("resize", presenterRender);
+    setTimeout(presenterRender, 50);
+  }
+
+  function preview(host, slide) {
+    host.innerHTML = "";
+    if (!slide) { host.style.height = "0px"; return; }
+    var w = host.clientWidth || 600, scale = w / 1600;
+    host.style.height = Math.round(900 * scale) + "px";
+    var inner = host.ownerDocument.createElement("div");
+    inner.className = "inner";
+    inner.style.transform = "scale(" + scale + ")";
+    var clone = slide.cloneNode(true);
+    clone.querySelectorAll(".notes").forEach(function (n) { n.remove(); });
+    inner.appendChild(host.ownerDocument.importNode(clone, true));
+    host.appendChild(inner);
+  }
+
+  function presenterRender() {
+    if (!presenter || presenter.closed) return;
+    var d = presenter.document, s = slides[cur];
+    if (!d.getElementById("pcur")) return;
+    if (d.activeElement && d.activeElement.blur) d.activeElement.blur();
+    preview(d.getElementById("pcur"), s);
+    preview(d.getElementById("pnext"), slides[cur + 1]);
+    var id = s.dataset.id;
+    d.getElementById("curlab").textContent = /^\d+$/.test(id) ? "Slide " + id + " de " + mainCount : (id === "reservas" ? "Índice das reservas" : "Reserva " + id);
+    var flags = "";
+    if (s.dataset.cut) { var c = s.dataset.cut.split("|"); flags += '<p class="flag"><b>Se o tempo apertar (corte ' + c[0] + ' de 5):</b> ' + c[1] + '</p>'; }
+    if (s.dataset.keep) flags += '<p class="flag"><b>Não cortar:</b> ' + s.dataset.keep + '</p>';
+    if (s.dataset.checkpoint) flags += '<p class="flag"><b>Ponto de controle:</b> terminar este slide até ' + s.dataset.checkpoint + '; mais de 1 min atrás, use os cortes.</p>';
+    var notes = s.querySelector(".notes");
+    d.getElementById("pnotes").innerHTML = flags + (notes ? notes.innerHTML : "");
+    presenterTick();
+  }
+
+  function presenterTick() {
+    if (!presenter || presenter.closed) return;
+    var d = presenter.document, el = d.getElementById("el");
+    if (!el) return;
+    var ms = elapsed();
+    el.textContent = fmt(ms);
+    d.getElementById("tgl").textContent = timer.running ? "Pausar" : (timer.acc ? "Retomar" : "Iniciar");
+    var now = new Date();
+    d.getElementById("clock").textContent = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+    var s = slides[cur], pace = "";
+    if (/^\d+$/.test(s.dataset.id) && s.dataset.t !== "0") {
+      var end = cumulative[s.dataset.id] * 1000, late = ms - end;
+      pace = "Alvo do slide: " + fmt(parseInt(s.dataset.t, 10) * 1000) + " · terminar até " + fmt(end) + " (de 23:15; teto 25:00)";
+      if (late > 0) pace += '<br><span class="' + (late > 60000 ? "late" : "") + '">' + fmt(late) + " além do previsto</span>";
+    } else if (s.dataset.reserve) {
+      pace = "Reserva: fora do tempo da fala";
+    }
+    d.getElementById("pace").innerHTML = pace;
+  }
+  setInterval(presenterTick, 1000);
+
+  /* ---------- início ---------- */
+  var start = indexOf(decodeURIComponent(location.hash.slice(1)));
+  slides[0].classList.remove("active");
+  cur = start >= 0 ? start : 0;
+  slides[cur].classList.add("active");
+})();
+</script>
+</body>
+</html>
